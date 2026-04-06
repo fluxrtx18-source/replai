@@ -45,7 +45,7 @@ struct PlanRowView: View {
                         }
 
                         if let pct = savingsPercent {
-                            BadgeView(text: String(format: String(localized: "save.percent"), pct), color: Color(red: 0.2, green: 0.7, blue: 0.4))
+                            BadgeView(text: String(format: String(localized: "save.percent"), pct), color: AppDesign.Color.savings)
                         }
                     }
 

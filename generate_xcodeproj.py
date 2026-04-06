@@ -788,27 +788,33 @@ def write_xcodeproj():
     print(f"  ✔  {contents}")
 
 if __name__ == "__main__":
-    # Accept --version / --build-number so the generator is the single source of
-    # truth for version info.  Forgetting to bump two hardcoded constants across
-    # three target dicts was the original cause of App Store Connect rejections.
+    # Version resolution priority (highest → lowest):
+    #   1. Explicit CLI flags  --version / --build-number
+    #   2. Environment variables MARKETING_VERSION / APP_BUILD_NUMBER
+    #   3. Hardcoded fallbacks in APP_COMMON (1.0 / 1)
     #
-    # Usage examples:
-    #   python3 generate_xcodeproj.py                        # keeps defaults 1.0 / 1
+    # CI usage (no source-file edits needed):
+    #   MARKETING_VERSION=1.2 APP_BUILD_NUMBER=7 python3 generate_xcodeproj.py
+    #
+    # Local override (takes precedence over env vars):
     #   python3 generate_xcodeproj.py --version 1.2 --build-number 7
+    _default_version = os.environ.get("MARKETING_VERSION",  APP_COMMON["MARKETING_VERSION"])
+    _default_build   = os.environ.get("APP_BUILD_NUMBER",   APP_COMMON["CURRENT_PROJECT_VERSION"])
+
     parser = argparse.ArgumentParser(
         description=f"Generate {PROJ}.xcodeproj from source tree."
     )
     parser.add_argument(
         "--version",
-        default=APP_COMMON["MARKETING_VERSION"],
+        default=_default_version,
         metavar="X.Y",
-        help="MARKETING_VERSION for all targets (default: %(default)s)",
+        help="MARKETING_VERSION for all targets (env: MARKETING_VERSION, default: %(default)s)",
     )
     parser.add_argument(
         "--build-number",
-        default=APP_COMMON["CURRENT_PROJECT_VERSION"],
+        default=_default_build,
         metavar="N",
-        help="CURRENT_PROJECT_VERSION for all targets (default: %(default)s)",
+        help="CURRENT_PROJECT_VERSION for all targets (env: APP_BUILD_NUMBER, default: %(default)s)",
     )
     args = parser.parse_args()
 

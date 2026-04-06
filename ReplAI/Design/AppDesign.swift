@@ -43,6 +43,8 @@ enum AppDesign {
         static let border         = SwiftUI.Color.white.opacity(0.08)
         static let textPrimary    = SwiftUI.Color.white
         static let textSecondary  = SwiftUI.Color.white.opacity(0.55)
+        /// Green used for savings / discount badges in the paywall
+        static let savings        = SwiftUI.Color(red: 0.2,  green: 0.7,  blue: 0.4)
         /// Purple accent used for CTAs and highlights
         static let accent         = SwiftUI.Color(red: 0.52, green: 0.32, blue: 0.95)
         static let accentGradient = LinearGradient(
