@@ -5,7 +5,7 @@ Generates ReplAI.xcodeproj from the source tree.
 Run: python3 generate_xcodeproj.py
 """
 
-import uuid, os
+import argparse, uuid, os
 from pathlib import Path
 
 BASE  = Path(__file__).parent
@@ -788,6 +788,35 @@ def write_xcodeproj():
     print(f"  ✔  {contents}")
 
 if __name__ == "__main__":
-    print(f"Generating {PROJ}.xcodeproj …")
+    # Accept --version / --build-number so the generator is the single source of
+    # truth for version info.  Forgetting to bump two hardcoded constants across
+    # three target dicts was the original cause of App Store Connect rejections.
+    #
+    # Usage examples:
+    #   python3 generate_xcodeproj.py                        # keeps defaults 1.0 / 1
+    #   python3 generate_xcodeproj.py --version 1.2 --build-number 7
+    parser = argparse.ArgumentParser(
+        description=f"Generate {PROJ}.xcodeproj from source tree."
+    )
+    parser.add_argument(
+        "--version",
+        default=APP_COMMON["MARKETING_VERSION"],
+        metavar="X.Y",
+        help="MARKETING_VERSION for all targets (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--build-number",
+        default=APP_COMMON["CURRENT_PROJECT_VERSION"],
+        metavar="N",
+        help="CURRENT_PROJECT_VERSION for all targets (default: %(default)s)",
+    )
+    args = parser.parse_args()
+
+    # Propagate to all three target dicts before build_config_entries() runs.
+    for _d in (APP_COMMON, EXT_COMMON, ACTION_COMMON):
+        _d["MARKETING_VERSION"]       = args.version
+        _d["CURRENT_PROJECT_VERSION"] = args.build_number
+
+    print(f"Generating {PROJ}.xcodeproj  (version {args.version}, build {args.build_number}) …")
     write_xcodeproj()
     print("Done. Open ReplAI.xcodeproj in Xcode.")

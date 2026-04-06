@@ -12,8 +12,8 @@ struct PlanRowView: View {
     /// Calculates savings % compared to weekly pricing, for both monthly and yearly.
     private var savingsPercent: Int? {
         guard let weekly = weeklyProduct,
-              product.id != "com.replai.weekly" else { return nil }
-        let weeksInPeriod: Decimal = product.id == "com.replai.yearly" ? 52 : Decimal(52) / Decimal(12)
+              product.id != SubscriptionManager.weeklyID else { return nil }
+        let weeksInPeriod: Decimal = product.id == SubscriptionManager.yearlyID ? 52 : Decimal(52) / Decimal(12)
         let equivalentWeekly = weekly.price * weeksInPeriod
         guard equivalentWeekly > 0 else { return nil }
         let savings = ((equivalentWeekly - product.price) / equivalentWeekly * 100) as NSDecimalNumber
@@ -22,14 +22,14 @@ struct PlanRowView: View {
 
     private var periodLabel: String {
         switch product.id {
-        case "com.replai.weekly":  String(localized: "/week")
-        case "com.replai.monthly": String(localized: "/month")
-        case "com.replai.yearly":  String(localized: "/year")
+        case SubscriptionManager.weeklyID:  String(localized: "/week")
+        case SubscriptionManager.monthlyID: String(localized: "/month")
+        case SubscriptionManager.yearlyID:  String(localized: "/year")
         default: ""
         }
     }
 
-    private var isBestValue: Bool { product.id == "com.replai.yearly" }
+    private var isBestValue: Bool { product.id == SubscriptionManager.yearlyID }
 
     var body: some View {
         Button(action: onSelect) {

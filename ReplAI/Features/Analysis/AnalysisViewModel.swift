@@ -45,7 +45,22 @@ final class AnalysisViewModel {
             if !isSubscribed { usageTracker.recordAnalysis() }
             state       = .complete
         } catch {
-            state = .failed(error.localizedDescription)
+            // VisionError (and any type implementing LocalizedError.errorDescription)
+            // already provides user-friendly copy — use it directly.
+            // Raw LanguageModelSession errors contain internal Apple framework
+            // identifiers that are confusing and untranslated for non-English users.
+            let message: String
+            if let localized = error as? LocalizedError,
+               let desc = localized.errorDescription {
+                message = desc
+            } else {
+                #if DEBUG
+                message = error.localizedDescription
+                #else
+                message = String(localized: "Analysis failed. Please try again.")
+                #endif
+            }
+            state = .failed(message)
         }
     }
 

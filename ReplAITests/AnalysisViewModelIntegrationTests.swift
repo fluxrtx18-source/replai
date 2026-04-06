@@ -136,6 +136,19 @@ struct AnalysisViewModelIntegrationTests {
         #expect(tracker.analysisCount == 1)
     }
 
+    @Test("analyze() does NOT increment usage count when isSubscribed is true")
+    func usageNotIncrementedForSubscriber() async {
+        let tracker = makeTracker()
+        let vm = AnalysisViewModel(
+            visionService:  MockVisionService(extractedText: "Hello"),
+            aiCoachService: MockAICoachService(analysis: .stub)
+        )
+        // The line-45 exemption — subscribers bypass recordAnalysis() entirely.
+        // Without this test the guard `if !isSubscribed` was completely untested.
+        await vm.analyze(image: UIImage(), usageTracker: tracker, isSubscribed: true)
+        #expect(tracker.analysisCount == 0)
+    }
+
     @Test("analyze() does NOT increment usage count when VisionService throws")
     func usageNotIncrementedOnVisionFailure() async {
         let tracker = makeTracker()
