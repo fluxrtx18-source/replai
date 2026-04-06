@@ -8,6 +8,7 @@ struct MainActionButton: View {
 
     @State private var pickerItem: PhotosPickerItem?
     @State private var isLoading = false
+    @State private var loadError: String?
 
     var body: some View {
         PhotosPicker(selection: $pickerItem, matching: .images) {
@@ -24,6 +25,14 @@ struct MainActionButton: View {
         .onChange(of: pickerItem) {
             loadImage()
         }
+        .alert("Couldn't Load Photo", isPresented: Binding(
+            get: { loadError != nil },
+            set: { if !$0 { loadError = nil } }
+        )) {
+            Button("OK", role: .cancel) { loadError = nil }
+        } message: {
+            Text(loadError ?? "")
+        }
     }
 
     private func loadImage() {
@@ -31,12 +40,17 @@ struct MainActionButton: View {
         isLoading = true
 
         Task { @MainActor in
-            defer { isLoading = false }
-            if let data  = try? await item.loadTransferable(type: Data.self),
-               let image = UIImage(data: data) {
+            defer { isLoading = false; pickerItem = nil }
+            do {
+                guard let data  = try await item.loadTransferable(type: Data.self),
+                      let image = UIImage(data: data) else {
+                    loadError = "The photo couldn't be read. Try choosing a different image."
+                    return
+                }
                 onImage(image)
+            } catch {
+                loadError = "Couldn't load the photo from your library. Please try again."
             }
-            pickerItem = nil
         }
     }
 }

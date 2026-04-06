@@ -16,13 +16,14 @@ def uid():
     return uuid.uuid4().hex[:24].upper()
 
 # ── All unique identifiers ─────────────────────────────────────────────────────
-# IMPORTANT: target_app and target_ext are pinned to match the BlueprintIdentifier
-# values in xcshareddata/xcschemes/ReplAI.xcscheme. If these randomise on every
-# regeneration the scheme can no longer find the targets → StoreKit config stops
-# being injected → Product.products(for:) returns [] → paywall shows no plans.
+# IMPORTANT: target_app, target_ext, and target_action are pinned to match the
+# BlueprintIdentifier values in xcshareddata/xcschemes/ReplAI.xcscheme.  If
+# these randomise on every regeneration the scheme can no longer find the
+# targets → StoreKit config injection breaks → paywall shows no plans.
 STABLE = {
-    "target_app": "5543841856FFCBB316A18FF7",  # ReplAI target
-    "target_ext": "794DA2A13F496AC8E724EAD4",  # ReplAIShareExtension target
+    "target_app":    "5543841856FFCBB316A18FF7",  # ReplAI
+    "target_ext":    "794DA2A13F496AC8E724EAD4",  # ReplAIShareExtension
+    "target_action": "D5FAC4E2D57DAA6783D56344",  # ReplAIActionExtension
 }
 
 I = {k: uid() for k in [
@@ -30,29 +31,34 @@ I = {k: uid() for k in [
     "project", "main_group", "products_group",
     "replai_group", "app_group", "design_group", "models_group",
     "services_group", "features_group", "home_group", "analysis_group",
-    "paywall_group", "ext_group", "config_group",
+    "paywall_group", "ext_group", "action_group", "config_group",
     # Targets (overridden below with stable values)
-    "target_app", "target_ext",
+    "target_app", "target_ext", "target_action",
     # Products
-    "product_app", "product_ext",
+    "product_app", "product_ext", "product_action",
     # Config lists
-    "proj_cfglist", "app_cfglist", "ext_cfglist",
+    "proj_cfglist", "app_cfglist", "ext_cfglist", "action_cfglist",
     # Build configurations
-    "proj_debug", "proj_release",
-    "app_debug",  "app_release",
-    "ext_debug",  "ext_release",
+    "proj_debug",   "proj_release",
+    "app_debug",    "app_release",
+    "ext_debug",    "ext_release",
+    "action_debug", "action_release",
     # Build phases – app
     "app_sources", "app_frameworks", "app_resources", "app_copy_ext",
-    # Build phases – extension
+    # Build phases – share extension
     "ext_sources", "ext_frameworks", "ext_resources",
-    # Extension embed + dependency
+    # Build phases – action extension
+    "action_sources", "action_frameworks", "action_resources",
+    # Share extension embed + dependency
     "ext_embed_bf", "ext_dep", "ext_proxy",
+    # Action extension embed + dependency
+    "action_embed_bf", "action_dep", "action_proxy",
     # Non-source file references
-    "app_entitlements_ref", "ext_entitlements_ref",
-    "app_info_ref",         "ext_info_ref",
+    "app_entitlements_ref", "ext_entitlements_ref", "action_entitlements_ref",
+    "app_info_ref",         "ext_info_ref",          "action_info_ref",
     "storekit_ref",         "storekit_resources_bf",
     # Localizable.xcstrings
-    "xcstrings_ref", "xcstrings_app_bf", "xcstrings_ext_bf",
+    "xcstrings_ref", "xcstrings_app_bf", "xcstrings_ext_bf", "xcstrings_action_bf",
     # Assets.xcassets (app icon + colors)
     "assets_ref", "assets_app_bf",
     # Resources group in navigator
@@ -61,59 +67,69 @@ I = {k: uid() for k in [
 I.update(STABLE)  # Pin scheme-referenced UUIDs so scheme stays valid across regenerations
 
 # ── Source files ───────────────────────────────────────────────────────────────
-# Each entry: path (relative to BASE), in_app, in_ext
+# Each entry: path (relative to BASE), in_app, in_ext, in_action
+#
+# in_action marks files needed by ReplAIActionExtension, which runs Vision OCR
+# and Foundation Models analysis *inline* inside the host app's process.
+# It shares the full analysis stack (services + views) but not the home screen,
+# paywall UI, or SubscriptionManager (subscription state is cached in
+# App Group UserDefaults and read directly, without re-running StoreKit).
 SOURCES = [
     # App entry point
-    ("ReplAI/App/ReplAIApp.swift",                                True,  False),
-    # Design / constants (shared with ShareExtension)
-    ("ReplAI/Design/AppDesign.swift",                             True,  True),
+    ("ReplAI/App/ReplAIApp.swift",                                True,  False, False),
+    # Design / constants (shared with all extensions)
+    ("ReplAI/Design/AppDesign.swift",                             True,  True,  True),
     # Models
-    ("ReplAI/Models/ReplyTone.swift",                             True,  True),
-    ("ReplAI/Models/ConversationAnalysis.swift",                  True,  False),
-    ("ReplAI/Models/IdentifiableImage.swift",                     True,  False),
+    ("ReplAI/Models/ReplyTone.swift",                             True,  True,  True),
+    ("ReplAI/Models/ConversationAnalysis.swift",                  True,  False, True),
+    ("ReplAI/Models/IdentifiableImage.swift",                     True,  False, False),
     # Services
-    ("ReplAI/Services/VisionService.swift",                       True,  False),
-    ("ReplAI/Services/AICoachService.swift",                      True,  False),
-    ("ReplAI/Services/UsageTracker.swift",                        True,  False),
-    ("ReplAI/Services/SubscriptionManager.swift",                 True,  False),
+    ("ReplAI/Services/VisionService.swift",                       True,  False, True),
+    ("ReplAI/Services/AICoachService.swift",                      True,  False, True),
+    ("ReplAI/Services/UsageTracker.swift",                        True,  False, True),
+    ("ReplAI/Services/SubscriptionManager.swift",                 True,  False, False),
     # Home views
-    ("ReplAI/Features/Home/HomeView.swift",                       True,  False),
-    ("ReplAI/Features/Home/HomeHeaderView.swift",                 True,  False),
-    ("ReplAI/Features/Home/HomeActionSection.swift",              True,  False),
-    ("ReplAI/Features/Home/HowItWorksCard.swift",                 True,  False),
-    ("ReplAI/Features/Home/StepRowView.swift",                    True,  False),
-    ("ReplAI/Features/Home/UsageBadgeView.swift",                 True,  False),
-    ("ReplAI/Features/Home/MainActionButton.swift",               True,  False),
-    ("ReplAI/Features/Home/MainActionButtonLabel.swift",          True,  False),
-    # Analysis views
-    ("ReplAI/Features/Analysis/AnalysisViewModel.swift",          True,  False),
-    ("ReplAI/Features/Analysis/AnalysisView.swift",               True,  False),
-    ("ReplAI/Features/Analysis/AnalysisSummaryCard.swift",        True,  False),
-    ("ReplAI/Features/Analysis/ReplyCardView.swift",              True,  False),
-    ("ReplAI/Features/Analysis/LoadingView.swift",                True,  False),
-    ("ReplAI/Features/Analysis/AnalysisResultsView.swift",        True,  False),
-    ("ReplAI/Features/Analysis/AnalysisErrorView.swift",          True,  False),
-    # Paywall views
-    ("ReplAI/Features/Paywall/PaywallGate.swift",                 True,  False),
-    ("ReplAI/Features/Paywall/PaywallViewModel.swift",            True,  False),
-    ("ReplAI/Features/Paywall/PaywallView.swift",                 True,  False),
-    ("ReplAI/Features/Paywall/PaywallHeaderView.swift",           True,  False),
-    ("ReplAI/Features/Paywall/PaywallFeaturesCard.swift",         True,  False),
-    ("ReplAI/Features/Paywall/FeatureRowView.swift",              True,  False),
-    ("ReplAI/Features/Paywall/PlanRowView.swift",                 True,  False),
-    ("ReplAI/Features/Paywall/PaywallFooterView.swift",           True,  False),
+    ("ReplAI/Features/Home/HomeView.swift",                       True,  False, False),
+    ("ReplAI/Features/Home/HomeHeaderView.swift",                 True,  False, False),
+    ("ReplAI/Features/Home/HomeActionSection.swift",              True,  False, False),
+    ("ReplAI/Features/Home/HowItWorksCard.swift",                 True,  False, False),
+    ("ReplAI/Features/Home/StepRowView.swift",                    True,  False, False),
+    ("ReplAI/Features/Home/UsageBadgeView.swift",                 True,  False, False),
+    ("ReplAI/Features/Home/MainActionButton.swift",               True,  False, False),
+    ("ReplAI/Features/Home/MainActionButtonLabel.swift",          True,  False, False),
+    # Analysis views (shared with Action Extension)
+    ("ReplAI/Features/Analysis/AnalysisViewModel.swift",          True,  False, True),
+    ("ReplAI/Features/Analysis/AnalysisView.swift",               True,  False, False),
+    ("ReplAI/Features/Analysis/AnalysisSummaryCard.swift",        True,  False, True),
+    ("ReplAI/Features/Analysis/ReplyCardView.swift",              True,  False, True),
+    ("ReplAI/Features/Analysis/LoadingView.swift",                True,  False, True),
+    ("ReplAI/Features/Analysis/AnalysisResultsView.swift",        True,  False, True),
+    ("ReplAI/Features/Analysis/AnalysisErrorView.swift",          True,  False, True),
+    # Paywall views (PaywallGate shared — locks tones in the inline results view)
+    ("ReplAI/Features/Paywall/PaywallGate.swift",                 True,  False, True),
+    ("ReplAI/Features/Paywall/PaywallViewModel.swift",            True,  False, False),
+    ("ReplAI/Features/Paywall/PaywallView.swift",                 True,  False, False),
+    ("ReplAI/Features/Paywall/PaywallHeaderView.swift",           True,  False, False),
+    ("ReplAI/Features/Paywall/PaywallFeaturesCard.swift",         True,  False, False),
+    ("ReplAI/Features/Paywall/FeatureRowView.swift",              True,  False, False),
+    ("ReplAI/Features/Paywall/PlanRowView.swift",                 True,  False, False),
+    ("ReplAI/Features/Paywall/PaywallFooterView.swift",           True,  False, False),
     # Share Extension (only AppDesign + ReplyTone shared from ReplAI/)
-    ("ReplAIShareExtension/ShareViewController.swift",            False, True),
-    ("ReplAIShareExtension/ShareView.swift",                      False, True),
+    ("ReplAIShareExtension/ShareViewController.swift",            False, True,  False),
+    ("ReplAIShareExtension/ShareView.swift",                      False, True,  False),
+    # Action Extension (runs full Vision + FoundationModels pipeline inline)
+    ("ReplAIActionExtension/ActionViewController.swift",          False, False, True),
+    ("ReplAIActionExtension/ActionView.swift",                    False, False, True),
 ]
 
 # Attach UUIDs
 files = []
-for (path, in_app, in_ext) in SOURCES:
-    f = {"path": path, "in_app": in_app, "in_ext": in_ext,
+for (path, in_app, in_ext, in_action) in SOURCES:
+    f = {"path": path, "in_app": in_app, "in_ext": in_ext, "in_action": in_action,
          "ref": uid(), "name": Path(path).name}
-    if in_app: f["app_bf"] = uid()
-    if in_ext: f["ext_bf"] = uid()
+    if in_app:    f["app_bf"]    = uid()
+    if in_ext:    f["ext_bf"]    = uid()
+    if in_action: f["action_bf"] = uid()
     files.append(f)
 
 # ── Render helpers ─────────────────────────────────────────────────────────────
@@ -164,10 +180,16 @@ def build_file_entries():
         if f["in_ext"]:
             out.append(f'\t\t{f["ext_bf"]} /* {name} in Sources */ = '
                        f'{{isa = PBXBuildFile; fileRef = {f["ref"]} /* {name} */; }};\n')
+        if f["in_action"]:
+            out.append(f'\t\t{f["action_bf"]} /* {name} in Sources */ = '
+                       f'{{isa = PBXBuildFile; fileRef = {f["ref"]} /* {name} */; }};\n')
 
-    # Extension embed build file
+    # Extension embed build files
     out.append(f'\t\t{I["ext_embed_bf"]} /* ReplAIShareExtension.appex in Embed Foundation Extensions */ = '
                f'{{isa = PBXBuildFile; fileRef = {I["product_ext"]} /* ReplAIShareExtension.appex */; '
+               f'settings = {{ATTRIBUTES = (RemoveHeadersOnCopy, ); }}; }};\n')
+    out.append(f'\t\t{I["action_embed_bf"]} /* ReplAIActionExtension.appex in Embed Foundation Extensions */ = '
+               f'{{isa = PBXBuildFile; fileRef = {I["product_action"]} /* ReplAIActionExtension.appex */; '
                f'settings = {{ATTRIBUTES = (RemoveHeadersOnCopy, ); }}; }};\n')
     # Assets.xcassets in resources
     out.append(f'\t\t{I["assets_app_bf"]} /* Assets.xcassets in Resources */ = '
@@ -175,21 +197,28 @@ def build_file_entries():
     # StoreKit config in resources
     out.append(f'\t\t{I["storekit_resources_bf"]} /* StoreKit.storekit in Resources */ = '
                f'{{isa = PBXBuildFile; fileRef = {I["storekit_ref"]} /* StoreKit.storekit */; }};\n')
-    # Localizable.xcstrings in resources (app + extension)
+    # Localizable.xcstrings in resources (app + both extensions)
     out.append(f'\t\t{I["xcstrings_app_bf"]} /* Localizable.xcstrings in Resources */ = '
                f'{{isa = PBXBuildFile; fileRef = {I["xcstrings_ref"]} /* Localizable.xcstrings */; }};\n')
     out.append(f'\t\t{I["xcstrings_ext_bf"]} /* Localizable.xcstrings in Resources */ = '
+               f'{{isa = PBXBuildFile; fileRef = {I["xcstrings_ref"]} /* Localizable.xcstrings */; }};\n')
+    out.append(f'\t\t{I["xcstrings_action_bf"]} /* Localizable.xcstrings in Resources */ = '
                f'{{isa = PBXBuildFile; fileRef = {I["xcstrings_ref"]} /* Localizable.xcstrings */; }};\n')
     return out
 
 # ── PBXContainerItemProxy ─────────────────────────────────────────────────────
 def proxy_entries():
-    body = (f"\n\t\t\tisa = PBXContainerItemProxy;\n"
-            f"\t\t\tcontainerPortal = {I['project']} /* Project object */;\n"
-            f"\t\t\tproxyType = 1;\n"
-            f"\t\t\tremoteGlobalIDString = {I['target_ext']};\n"
-            f"\t\t\tremoteInfo = ReplAIShareExtension;\n")
-    return [obj(I["ext_proxy"], "PBXContainerItemProxy", body)]
+    def proxy(uid_val, target_uid, remote_name):
+        body = (f"\n\t\t\tisa = PBXContainerItemProxy;\n"
+                f"\t\t\tcontainerPortal = {I['project']} /* Project object */;\n"
+                f"\t\t\tproxyType = 1;\n"
+                f"\t\t\tremoteGlobalIDString = {target_uid};\n"
+                f"\t\t\tremoteInfo = {remote_name};\n")
+        return obj(uid_val, "PBXContainerItemProxy", body)
+    return [
+        proxy(I["ext_proxy"],    I["target_ext"],    "ReplAIShareExtension"),
+        proxy(I["action_proxy"], I["target_action"], "ReplAIActionExtension"),
+    ]
 
 # ── PBXCopyFilesBuildPhase ────────────────────────────────────────────────────
 def copy_phase_entries():
@@ -199,6 +228,7 @@ def copy_phase_entries():
             f"\t\t\tdstSubfolderSpec = 13;\n"
             f"\t\t\tfiles = (\n"
             f"\t\t\t\t{I['ext_embed_bf']} /* ReplAIShareExtension.appex in Embed Foundation Extensions */,\n"
+            f"\t\t\t\t{I['action_embed_bf']} /* ReplAIActionExtension.appex in Embed Foundation Extensions */,\n"
             f"\t\t\t);\n"
             f"\t\t\tname = \"Embed Foundation Extensions\";\n"
             f"\t\t\trunOnlyForDeploymentPostprocessing = 0;\n")
@@ -219,6 +249,9 @@ def file_ref_entries():
     out.append(f'\t\t{I["product_ext"]} /* ReplAIShareExtension.appex */ = '
                f'{{isa = PBXFileReference; explicitFileType = "com.apple.product-type.app-extension"; '
                f'includeInIndex = 0; path = ReplAIShareExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; }};\n')
+    out.append(f'\t\t{I["product_action"]} /* ReplAIActionExtension.appex */ = '
+               f'{{isa = PBXFileReference; explicitFileType = "com.apple.product-type.app-extension"; '
+               f'includeInIndex = 0; path = ReplAIActionExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; }};\n')
 
     # Entitlements
     out.append(f'\t\t{I["app_entitlements_ref"]} /* ReplAI.entitlements */ = '
@@ -227,12 +260,18 @@ def file_ref_entries():
     out.append(f'\t\t{I["ext_entitlements_ref"]} /* ReplAIShareExtension.entitlements */ = '
                f'{{isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; '
                f'path = ReplAIShareExtension.entitlements; sourceTree = "<group>"; }};\n')
+    out.append(f'\t\t{I["action_entitlements_ref"]} /* ReplAIActionExtension.entitlements */ = '
+               f'{{isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; '
+               f'path = ReplAIActionExtension.entitlements; sourceTree = "<group>"; }};\n')
 
     # Info.plists
     out.append(f'\t\t{I["app_info_ref"]} /* Info.plist */ = '
                f'{{isa = PBXFileReference; lastKnownFileType = text.plist.xml; '
                f'path = Info.plist; sourceTree = "<group>"; }};\n')
     out.append(f'\t\t{I["ext_info_ref"]} /* Info.plist */ = '
+               f'{{isa = PBXFileReference; lastKnownFileType = text.plist.xml; '
+               f'path = Info.plist; sourceTree = "<group>"; }};\n')
+    out.append(f'\t\t{I["action_info_ref"]} /* Info.plist */ = '
                f'{{isa = PBXFileReference; lastKnownFileType = text.plist.xml; '
                f'path = Info.plist; sourceTree = "<group>"; }};\n')
 
@@ -262,8 +301,9 @@ def frameworks_entries():
                 f"\t\t\trunOnlyForDeploymentPostprocessing = 0;\n")
         return obj(uid_val, comment, body)
     return [
-        phase(I["app_frameworks"], "Frameworks"),
-        phase(I["ext_frameworks"], "Frameworks"),
+        phase(I["app_frameworks"],    "Frameworks"),
+        phase(I["ext_frameworks"],    "Frameworks"),
+        phase(I["action_frameworks"], "Frameworks"),
     ]
 
 # ── PBXGroup ──────────────────────────────────────────────────────────────────
@@ -330,30 +370,38 @@ def group_entries():
         (I["xcstrings_ref"],    "Localizable.xcstrings"),
     ], path="ReplAI"))
 
-    # Extension group
+    # Share Extension group
     out.append(group(I["ext_group"], "ReplAIShareExtension",
                      srcs("ReplAIShareExtension") + [(I["ext_info_ref"], "Info.plist")],
                      path="ReplAIShareExtension"))
 
-    # Configuration group
+    # Action Extension group
+    out.append(group(I["action_group"], "ReplAIActionExtension",
+                     srcs("ReplAIActionExtension") + [(I["action_info_ref"], "Info.plist")],
+                     path="ReplAIActionExtension"))
+
+    # Configuration group (all three entitlements + StoreKit)
     out.append(group(I["config_group"], "Configuration", [
-        (I["app_entitlements_ref"], "ReplAI.entitlements"),
-        (I["ext_entitlements_ref"], "ReplAIShareExtension.entitlements"),
-        (I["storekit_ref"],         "StoreKit.storekit"),
+        (I["app_entitlements_ref"],    "ReplAI.entitlements"),
+        (I["ext_entitlements_ref"],    "ReplAIShareExtension.entitlements"),
+        (I["action_entitlements_ref"], "ReplAIActionExtension.entitlements"),
+        (I["storekit_ref"],            "StoreKit.storekit"),
     ], path="Configuration"))
 
     # Products group
     out.append(group(I["products_group"], "Products", [
-        (I["product_app"], "ReplAI.app"),
-        (I["product_ext"], "ReplAIShareExtension.appex"),
+        (I["product_app"],    "ReplAI.app"),
+        (I["product_ext"],    "ReplAIShareExtension.appex"),
+        (I["product_action"], "ReplAIActionExtension.appex"),
     ]))
 
     # Root / main group
     out.append(group(I["main_group"], "", [
-        (I["replai_group"],    "ReplAI"),
-        (I["ext_group"],       "ReplAIShareExtension"),
-        (I["config_group"],    "Configuration"),
-        (I["products_group"],  "Products"),
+        (I["replai_group"],   "ReplAI"),
+        (I["ext_group"],      "ReplAIShareExtension"),
+        (I["action_group"],   "ReplAIActionExtension"),
+        (I["config_group"],   "Configuration"),
+        (I["products_group"], "Products"),
     ]))
 
     return out
@@ -362,7 +410,7 @@ def group_entries():
 def native_target_entries():
     out = []
 
-    # App target
+    # App target — embeds both extensions
     body = (f"\n\t\t\tisa = PBXNativeTarget;\n"
             f"\t\t\tbuildConfigurationList = {I['app_cfglist']} "
             f"/* Build configuration list for PBXNativeTarget \"{PROJ}\" */;\n"
@@ -375,6 +423,7 @@ def native_target_entries():
             f"\t\t\tbuildRules = (\n\t\t\t);\n"
             f"\t\t\tdependencies = (\n"
             f"\t\t\t\t{I['ext_dep']} /* PBXTargetDependency */,\n"
+            f"\t\t\t\t{I['action_dep']} /* PBXTargetDependency */,\n"
             f"\t\t\t);\n"
             f"\t\t\tname = {PROJ};\n"
             f"\t\t\tproductName = {PROJ};\n"
@@ -382,7 +431,7 @@ def native_target_entries():
             f"\t\t\tproductType = \"com.apple.product-type.application\";\n")
     out.append(obj(I["target_app"], PROJ, body))
 
-    # Extension target
+    # Share Extension target
     body = (f"\n\t\t\tisa = PBXNativeTarget;\n"
             f"\t\t\tbuildConfigurationList = {I['ext_cfglist']} "
             f"/* Build configuration list for PBXNativeTarget \"ReplAIShareExtension\" */;\n"
@@ -398,6 +447,24 @@ def native_target_entries():
             f"\t\t\tproductReference = {I['product_ext']} /* ReplAIShareExtension.appex */;\n"
             f"\t\t\tproductType = \"com.apple.product-type.app-extension\";\n")
     out.append(obj(I["target_ext"], "ReplAIShareExtension", body))
+
+    # Action Extension target
+    body = (f"\n\t\t\tisa = PBXNativeTarget;\n"
+            f"\t\t\tbuildConfigurationList = {I['action_cfglist']} "
+            f"/* Build configuration list for PBXNativeTarget \"ReplAIActionExtension\" */;\n"
+            f"\t\t\tbuildPhases = (\n"
+            f"\t\t\t\t{I['action_sources']} /* Sources */,\n"
+            f"\t\t\t\t{I['action_frameworks']} /* Frameworks */,\n"
+            f"\t\t\t\t{I['action_resources']} /* Resources */,\n"
+            f"\t\t\t);\n"
+            f"\t\t\tbuildRules = (\n\t\t\t);\n"
+            f"\t\t\tdependencies = (\n\t\t\t);\n"
+            f"\t\t\tname = ReplAIActionExtension;\n"
+            f"\t\t\tproductName = ReplAIActionExtension;\n"
+            f"\t\t\tproductReference = {I['product_action']} /* ReplAIActionExtension.appex */;\n"
+            f"\t\t\tproductType = \"com.apple.product-type.app-extension\";\n")
+    out.append(obj(I["target_action"], "ReplAIActionExtension", body))
+
     return out
 
 # ── PBXProject ────────────────────────────────────────────────────────────────
@@ -412,6 +479,9 @@ def project_entry():
             f"\t\t\t\t\t\tCreatedOnToolsVersion = 16.3;\n"
             f"\t\t\t\t\t}};\n"
             f"\t\t\t\t\t{I['target_ext']} = {{\n"
+            f"\t\t\t\t\t\tCreatedOnToolsVersion = 16.3;\n"
+            f"\t\t\t\t\t}};\n"
+            f"\t\t\t\t\t{I['target_action']} = {{\n"
             f"\t\t\t\t\t\tCreatedOnToolsVersion = 16.3;\n"
             f"\t\t\t\t\t}};\n"
             f"\t\t\t\t}};\n"
@@ -429,6 +499,7 @@ def project_entry():
             f"\t\t\ttargets = (\n"
             f"\t\t\t\t{I['target_app']} /* {PROJ} */,\n"
             f"\t\t\t\t{I['target_ext']} /* ReplAIShareExtension */,\n"
+            f"\t\t\t\t{I['target_action']} /* ReplAIActionExtension */,\n"
             f"\t\t\t);\n")
     return [obj(I["project"], "Project object", body)]
 
@@ -440,13 +511,15 @@ def resources_entries():
                 f"\t\t\tfiles = (\n{extra_files}\t\t\t);\n"
                 f"\t\t\trunOnlyForDeploymentPostprocessing = 0;\n")
         return obj(uid_val, comment, body)
-    assets_line        = f"\t\t\t\t{I['assets_app_bf']} /* Assets.xcassets in Resources */,\n"
-    storekit_line      = f"\t\t\t\t{I['storekit_resources_bf']} /* StoreKit.storekit in Resources */,\n"
-    xcstrings_app_line = f"\t\t\t\t{I['xcstrings_app_bf']} /* Localizable.xcstrings in Resources */,\n"
-    xcstrings_ext_line = f"\t\t\t\t{I['xcstrings_ext_bf']} /* Localizable.xcstrings in Resources */,\n"
+    assets_line          = f"\t\t\t\t{I['assets_app_bf']} /* Assets.xcassets in Resources */,\n"
+    storekit_line        = f"\t\t\t\t{I['storekit_resources_bf']} /* StoreKit.storekit in Resources */,\n"
+    xcstrings_app_line   = f"\t\t\t\t{I['xcstrings_app_bf']} /* Localizable.xcstrings in Resources */,\n"
+    xcstrings_ext_line   = f"\t\t\t\t{I['xcstrings_ext_bf']} /* Localizable.xcstrings in Resources */,\n"
+    xcstrings_action_line= f"\t\t\t\t{I['xcstrings_action_bf']} /* Localizable.xcstrings in Resources */,\n"
     return [
-        phase(I["app_resources"], "Resources", assets_line + storekit_line + xcstrings_app_line),
-        phase(I["ext_resources"], "Resources", xcstrings_ext_line),
+        phase(I["app_resources"],    "Resources", assets_line + storekit_line + xcstrings_app_line),
+        phase(I["ext_resources"],    "Resources", xcstrings_ext_line),
+        phase(I["action_resources"], "Resources", xcstrings_action_line),
     ]
 
 # ── PBXSourcesBuildPhase ──────────────────────────────────────────────────────
@@ -459,6 +532,10 @@ def sources_entries():
         f"\t\t\t\t{f['ext_bf']} /* {f['name']} in Sources */,\n"
         for f in files if f["in_ext"]
     )
+    action_lines = "".join(
+        f"\t\t\t\t{f['action_bf']} /* {f['name']} in Sources */,\n"
+        for f in files if f["in_action"]
+    )
 
     def phase(uid_val, comment, file_lines):
         body = (f"\n\t\t\tisa = PBXSourcesBuildPhase;\n"
@@ -468,16 +545,22 @@ def sources_entries():
         return obj(uid_val, comment, body)
 
     return [
-        phase(I["app_sources"], "Sources", app_lines),
-        phase(I["ext_sources"], "Sources", ext_lines),
+        phase(I["app_sources"],    "Sources", app_lines),
+        phase(I["ext_sources"],    "Sources", ext_lines),
+        phase(I["action_sources"], "Sources", action_lines),
     ]
 
 # ── PBXTargetDependency ───────────────────────────────────────────────────────
 def target_dep_entries():
-    body = (f"\n\t\t\tisa = PBXTargetDependency;\n"
-            f"\t\t\ttarget = {I['target_ext']} /* ReplAIShareExtension */;\n"
-            f"\t\t\ttargetProxy = {I['ext_proxy']} /* PBXContainerItemProxy */;\n")
-    return [obj(I["ext_dep"], "PBXTargetDependency", body)]
+    def dep(uid_val, target_uid, target_name, proxy_uid):
+        body = (f"\n\t\t\tisa = PBXTargetDependency;\n"
+                f"\t\t\ttarget = {target_uid} /* {target_name} */;\n"
+                f"\t\t\ttargetProxy = {proxy_uid} /* PBXContainerItemProxy */;\n")
+        return obj(uid_val, "PBXTargetDependency", body)
+    return [
+        dep(I["ext_dep"],    I["target_ext"],    "ReplAIShareExtension", I["ext_proxy"]),
+        dep(I["action_dep"], I["target_action"], "ReplAIActionExtension", I["action_proxy"]),
+    ]
 
 # ── XCBuildConfiguration ──────────────────────────────────────────────────────
 PROJ_DEBUG_SETTINGS = {
@@ -584,6 +667,25 @@ EXT_COMMON = {
     "TARGETED_DEVICE_FAMILY": "1",
 }
 
+ACTION_COMMON = {
+    "CODE_SIGN_ENTITLEMENTS": "Configuration/ReplAIActionExtension.entitlements",
+    "CODE_SIGN_STYLE": "Automatic",
+    "CURRENT_PROJECT_VERSION": "1",
+    "DEVELOPMENT_TEAM": "RS8JSBN29A",
+    "GENERATE_INFOPLIST_FILE": "NO",
+    "INFOPLIST_FILE": "ReplAIActionExtension/Info.plist",
+    "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+    "LD_RUNPATH_SEARCH_PATHS": "(\"$(inherited)\", \"@executable_path/../../Frameworks\")",
+    "MARKETING_VERSION": "1.0",
+    "PRODUCT_BUNDLE_IDENTIFIER": "com.huseyinataseven.replai.actionextension",
+    "PRODUCT_NAME": "$(TARGET_NAME)",
+    "SKIP_INSTALL": "YES",
+    "SWIFT_EMIT_LOC_STRINGS": "YES",
+    "SWIFT_STRICT_CONCURRENCY": "complete",
+    "SWIFT_VERSION": "6.0",
+    "TARGETED_DEVICE_FAMILY": "1",
+}
+
 def build_config(uid_val, name, settings):
     def qv(v):
         """Quote a setting value; preserve OpenStep list literals unchanged."""
@@ -598,16 +700,20 @@ def build_config(uid_val, name, settings):
 
 def build_config_entries():
     out = []
-    out.append(build_config(I["proj_debug"],   "Debug",   PROJ_DEBUG_SETTINGS))
-    out.append(build_config(I["proj_release"], "Release", PROJ_RELEASE_SETTINGS))
-    app_debug   = {**PROJ_DEBUG_SETTINGS,   **APP_COMMON}
-    app_release = {**PROJ_RELEASE_SETTINGS, **APP_COMMON}
-    out.append(build_config(I["app_debug"],    "Debug",   app_debug))
-    out.append(build_config(I["app_release"],  "Release", app_release))
-    ext_debug   = {**PROJ_DEBUG_SETTINGS,   **EXT_COMMON}
-    ext_release = {**PROJ_RELEASE_SETTINGS, **EXT_COMMON}
-    out.append(build_config(I["ext_debug"],    "Debug",   ext_debug))
-    out.append(build_config(I["ext_release"],  "Release", ext_release))
+    out.append(build_config(I["proj_debug"],    "Debug",   PROJ_DEBUG_SETTINGS))
+    out.append(build_config(I["proj_release"],  "Release", PROJ_RELEASE_SETTINGS))
+    app_debug      = {**PROJ_DEBUG_SETTINGS,   **APP_COMMON}
+    app_release    = {**PROJ_RELEASE_SETTINGS, **APP_COMMON}
+    out.append(build_config(I["app_debug"],     "Debug",   app_debug))
+    out.append(build_config(I["app_release"],   "Release", app_release))
+    ext_debug      = {**PROJ_DEBUG_SETTINGS,   **EXT_COMMON}
+    ext_release    = {**PROJ_RELEASE_SETTINGS, **EXT_COMMON}
+    out.append(build_config(I["ext_debug"],     "Debug",   ext_debug))
+    out.append(build_config(I["ext_release"],   "Release", ext_release))
+    action_debug   = {**PROJ_DEBUG_SETTINGS,   **ACTION_COMMON}
+    action_release = {**PROJ_RELEASE_SETTINGS, **ACTION_COMMON}
+    out.append(build_config(I["action_debug"],  "Debug",   action_debug))
+    out.append(build_config(I["action_release"],"Release", action_release))
     return out
 
 # ── XCConfigurationList ───────────────────────────────────────────────────────
@@ -623,12 +729,14 @@ def config_list(uid_val, comment, debug_id, release_id, default_cfg="Release"):
 
 def config_list_entries():
     return [
-        config_list(I["proj_cfglist"], f'Build configuration list for PBXProject "{PROJ}"',
-                    I["proj_debug"], I["proj_release"]),
-        config_list(I["app_cfglist"],  f'Build configuration list for PBXNativeTarget "{PROJ}"',
-                    I["app_debug"],  I["app_release"]),
-        config_list(I["ext_cfglist"],  'Build configuration list for PBXNativeTarget "ReplAIShareExtension"',
-                    I["ext_debug"],  I["ext_release"]),
+        config_list(I["proj_cfglist"],   f'Build configuration list for PBXProject "{PROJ}"',
+                    I["proj_debug"],   I["proj_release"]),
+        config_list(I["app_cfglist"],    f'Build configuration list for PBXNativeTarget "{PROJ}"',
+                    I["app_debug"],    I["app_release"]),
+        config_list(I["ext_cfglist"],    'Build configuration list for PBXNativeTarget "ReplAIShareExtension"',
+                    I["ext_debug"],    I["ext_release"]),
+        config_list(I["action_cfglist"], 'Build configuration list for PBXNativeTarget "ReplAIActionExtension"',
+                    I["action_debug"], I["action_release"]),
     ]
 
 # ── Assemble ───────────────────────────────────────────────────────────────────

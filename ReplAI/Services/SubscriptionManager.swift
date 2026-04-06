@@ -59,7 +59,11 @@ final class SubscriptionManager {
                 await refreshEntitlements()
             }
         } catch {
+            #if DEBUG
             purchaseError = "Could not load plans: \(error.localizedDescription)"
+            #else
+            purchaseError = "Could not load plans. Please check your connection and try again."
+            #endif
         }
     }
 
@@ -78,7 +82,11 @@ final class SubscriptionManager {
                 break
             }
         } catch {
+            #if DEBUG
             purchaseError = error.localizedDescription
+            #else
+            purchaseError = "Purchase couldn't be completed. Please try again."
+            #endif
         }
     }
 
@@ -105,7 +113,11 @@ final class SubscriptionManager {
         } catch StoreKitError.userCancelled {
             // User dismissed the Apple ID sign-in sheet — not a real error; stay silent.
         } catch {
+            #if DEBUG
             purchaseError = error.localizedDescription
+            #else
+            purchaseError = "Restore couldn't be completed. Please try again."
+            #endif
         }
     }
 
