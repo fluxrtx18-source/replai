@@ -110,18 +110,15 @@ struct ShareView: View {
             // main thread; Task schedules a hop to MainActor unconditionally.
             Task { @MainActor in
                 if !success {
-                    // URL open failed — clean up the pending image so it doesn't
-                    // reappear stale, and surface the failure so the user knows.
-                    if let containerURL = FileManager.default.containerURL(
-                        forSecurityApplicationGroupIdentifier: AppDesign.appGroupID
-                    ) {
-                        try? FileManager.default.removeItem(
-                            at: containerURL.appendingPathComponent(AppDesign.pendingImageFilename)
-                        )
-                    }
-                    UserDefaults(suiteName: AppDesign.appGroupID)?
-                        .removeObject(forKey: AppDesign.pendingNonceKey)
-                    statusMessage = String(localized: "Couldn't open ReplAI. Please launch the app first.")
+                    // URL open failed — this happens in the Simulator (LaunchServices
+                    // denies database mapping from extension processes) and on real
+                    // devices when the host app doesn't support extension URL opens.
+                    //
+                    // Do NOT delete the pending image or nonce. HomeView detects a
+                    // waiting nonce on every foreground transition via
+                    // recoverPendingSharedImage() and loads the image automatically.
+                    // Deleting here would permanently discard the user's screenshot.
+                    statusMessage = String(localized: "Open ReplAI to see your analysis.")
                 }
                 ctx.completeRequest(returningItems: nil)
             }

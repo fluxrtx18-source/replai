@@ -52,6 +52,12 @@ struct HomeView: View {
                 // Covers the case where a subscription expired while backgrounded —
                 // Transaction.updates handles new purchases but not immediate expiry.
                 Task { await subscriptionManager.refresh() }
+                // Recovery path for Share Extension images whose ctx.open(url) call
+                // failed (LaunchServices denied mapping from extension sandbox, or
+                // host app doesn't support URL opens). The nonce written by the
+                // extension acts as a pending-work flag; if it's present here the
+                // URL open never completed and we process the image directly.
+                recoverPendingSharedImage()
             }
         }
     }
@@ -78,6 +84,22 @@ struct HomeView: View {
         default:
             break
         }
+    }
+
+    /// Foreground-based fallback for Share Extension images whose ctx.open(url)
+    /// never delivered the replai://analyze URL to this process.
+    ///
+    /// Security model: only processes with the App Group entitlement can write the
+    /// nonce key, so no nonce-check bypass is introduced — the App Group container
+    /// boundary provides the same guarantee as the nonce on the URL path.
+    ///
+    /// Race safety: both this method and handleIncomingURL consume the same nonce.
+    /// Whichever fires first wins; the other finds no nonce and returns immediately.
+    private func recoverPendingSharedImage() {
+        let defaults = UserDefaults(suiteName: AppDesign.appGroupID)
+        guard defaults?.string(forKey: AppDesign.pendingNonceKey) != nil else { return }
+        defaults?.removeObject(forKey: AppDesign.pendingNonceKey)
+        loadSharedImage()
     }
 
     private func loadSharedImage() {
