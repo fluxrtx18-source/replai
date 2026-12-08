@@ -41,3 +41,8 @@ Simulator Screenshot*.png
 
 # ── ASC CLI run logs (generated, not source) ──────────────────────────────────
 .asc/runs/
+
+# ── Private App Store Connect data (never in this public repo) ─────────────────
+# review contact details and backups of removed legal texts
+metadata/review/review-information.json
+metadata/asc-backup/

@@ -1,11 +1,11 @@
-ReplAI uses on-device AI (Apple Foundation Models) to analyze text conversation screenshots and generate reply suggestions.
+ReplAI uses on-device AI (Apple Foundation Models) to analyze text conversation screenshots and generate reply suggestions. No account is needed.
 
 To test:
-1. Open the app and tap "Analyze a Screenshot"
-2. Select any screenshot of a text conversation from your photo library
-3. The app will extract text using Vision OCR and generate 6 tone-matched replies
-4. Tap any reply card to copy it
+1. Open the app and tap "Choose Screenshot".
+2. Select any screenshot of a text conversation from your photo library (or share one to ReplAI from Photos or Messages via the Share Extension).
+3. The app extracts the text with Vision OCR and generates 6 tone-matched replies plus an emotional summary.
+4. Tap a reply card to copy it.
 
-Free tier allows 3 analyses per week. The subscription unlocks unlimited analyses.
+Free vs. subscription: analyses are not limited. Free users get the Calm reply; the other 5 tones and the emotional summary are shown blurred with "Upgrade to unlock". A ReplAI Premium subscription (weekly, monthly or yearly) unlocks all of them. Use "Upgrade" on the home screen or tap a locked card to open the paywall.
 
-Note: This app requires iOS 26+ and a device that supports Apple Intelligence (iPhone 16 or later) for the on-device language model features. All processing happens locally — no network calls are made for analysis.
+Note: requires iOS 26+ and a device that supports Apple Intelligence. All processing is on-device; no network calls are made for analysis.
