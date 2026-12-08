@@ -156,7 +156,7 @@ Açık (Hüseyin karar verecek):
 - ~~Uygulama ikonu.~~ → Hüseyin 2026-12-08: B (serif R + bakır çizgi). Harf New York fontundan değil, özgün vektör çizimden (§15).
 - Mağaza görselleri: pre-submission, ertelendi; gönderim öncesi karar (§15).
 - D7 (metadata, medium): 'Six reply tones' vaadi free/paid ayrımı olmadan veriliyor (store açıklaması ve Home metinleri).
-- D10 (asc, medium): Terms/Privacy 13+ diyor, ASC hesaplanan derece 4+. Öneri: ageRatingOverrideV2 = THIRTEEN_PLUS.
+- ~~D10 (asc, medium): Terms/Privacy 13+ diyor, ASC hesaplanan derece 4+.~~ → Hüseyin 2026-12-08: belgeler 4+'ya uydurulur. `docs/terms.html` §3 (asgari yaş yok; reşit olmayanlar veli izniyle, abonelikler Ask to Buy ile) ve `docs/privacy.html` §7 (kimseden kişisel veri toplanmıyor, çocuklar dahil) yeniden yazıldı. ASC derecesine dokunulmadı.
 - D25 (code, low): NSPhotoLibraryUsageDescription yalnız İngilizce. PhotosPicker izin istemediği için metin hiç gösterilmeyebilir: silinsin mi, 32 dile çevrilsin mi?
 - D45 (asc, low): Weekly/Monthly ve Yearly aboneliklerde marketSettings farklı.
 - D46b (asc, low): Abonelik görselleri yok (yerelleştirmeler §13'te yapıldı).
