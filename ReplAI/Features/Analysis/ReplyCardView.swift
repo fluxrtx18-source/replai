@@ -8,6 +8,8 @@ struct ReplyCardView: View {
     var isRecommended: Bool = false
     var isLocked: Bool = false
     let onCopy: () -> Void
+    // Not private: a private stored property would make the memberwise init fileprivate.
+    @Environment(\.accessibilityReduceMotion) var reduceMotion
 
     var body: some View {
         Button(action: onCopy) {
@@ -102,7 +104,7 @@ struct ReplyCardView: View {
         .padding(.horizontal, 10)
         .padding(.vertical, 5)
         .overlay(Capsule().strokeBorder(AppDesign.Color.accent, lineWidth: 1))
-        .transition(.scale.combined(with: .opacity))
+        .transition(reduceMotion ? .opacity : .scale.combined(with: .opacity))
     }
 
     private var copyPill: some View {

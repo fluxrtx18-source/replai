@@ -64,6 +64,7 @@
 		2B449D87678A414FAE12F87F /* StoreKit.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 4A692D3EE9804284A88E416F /* StoreKit.storekit */; };
 		F7200E3DDA9945A1A6052CA2 /* AnalysisViewModelIntegrationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67F8F1323CE5497C93E3862C /* AnalysisViewModelIntegrationTests.swift */; };
 		BD373452DE3D433B90FCDD17 /* AnalysisViewModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9F6DA9142BBF4165BBB49A5E /* AnalysisViewModelTests.swift */; };
+		A1C0A55E7A1B4C0DAE5F0002 /* AICoachServiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C0A55E7A1B4C0DAE5F0001 /* AICoachServiceTests.swift */; };
 		00CA97C3F32D4BFC878399A9 /* AppDesignTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDDD78F62ED442358C773120 /* AppDesignTests.swift */; };
 		086CF4FEB4AC4AD0A1801407 /* ConversationAnalysisTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71332216995E4CB58D6D7183 /* ConversationAnalysisTests.swift */; };
 		961A7593058344399FD7DC60 /* PaywallGateTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95732E6147E847EF8F3261BE /* PaywallGateTests.swift */; };
@@ -157,6 +158,7 @@
 		AC3FE626945445E7BE22F622 /* ActionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActionView.swift; sourceTree = "<group>"; };
 		67F8F1323CE5497C93E3862C /* AnalysisViewModelIntegrationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisViewModelIntegrationTests.swift; sourceTree = "<group>"; };
 		9F6DA9142BBF4165BBB49A5E /* AnalysisViewModelTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AnalysisViewModelTests.swift; sourceTree = "<group>"; };
+		A1C0A55E7A1B4C0DAE5F0001 /* AICoachServiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AICoachServiceTests.swift; sourceTree = "<group>"; };
 		EDDD78F62ED442358C773120 /* AppDesignTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDesignTests.swift; sourceTree = "<group>"; };
 		71332216995E4CB58D6D7183 /* ConversationAnalysisTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConversationAnalysisTests.swift; sourceTree = "<group>"; };
 		95732E6147E847EF8F3261BE /* PaywallGateTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaywallGateTests.swift; sourceTree = "<group>"; };
@@ -356,6 +358,7 @@
 			children = (
 				67F8F1323CE5497C93E3862C /* AnalysisViewModelIntegrationTests.swift */,
 				9F6DA9142BBF4165BBB49A5E /* AnalysisViewModelTests.swift */,
+				A1C0A55E7A1B4C0DAE5F0001 /* AICoachServiceTests.swift */,
 				EDDD78F62ED442358C773120 /* AppDesignTests.swift */,
 				71332216995E4CB58D6D7183 /* ConversationAnalysisTests.swift */,
 				95732E6147E847EF8F3261BE /* PaywallGateTests.swift */,
@@ -672,6 +675,7 @@
 			files = (
 				F7200E3DDA9945A1A6052CA2 /* AnalysisViewModelIntegrationTests.swift in Sources */,
 				BD373452DE3D433B90FCDD17 /* AnalysisViewModelTests.swift in Sources */,
+				A1C0A55E7A1B4C0DAE5F0002 /* AICoachServiceTests.swift in Sources */,
 				00CA97C3F32D4BFC878399A9 /* AppDesignTests.swift in Sources */,
 				086CF4FEB4AC4AD0A1801407 /* ConversationAnalysisTests.swift in Sources */,
 				961A7593058344399FD7DC60 /* PaywallGateTests.swift in Sources */,
@@ -874,7 +878,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Configuration/ReplAI.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = RS8JSBN29A;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ReplAI/App/Info.plist;
@@ -948,7 +952,7 @@
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_ENTITLEMENTS = Configuration/ReplAI.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = RS8JSBN29A;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ReplAI/App/Info.plist;
@@ -1018,7 +1022,7 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				CODE_SIGN_ENTITLEMENTS = Configuration/ReplAIShareExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = RS8JSBN29A;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ReplAIShareExtension/Info.plist;
@@ -1092,7 +1096,7 @@
 				VALIDATE_PRODUCT = YES;
 				CODE_SIGN_ENTITLEMENTS = Configuration/ReplAIShareExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = RS8JSBN29A;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ReplAIShareExtension/Info.plist;
@@ -1163,7 +1167,7 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				CODE_SIGN_ENTITLEMENTS = Configuration/ReplAIActionExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = RS8JSBN29A;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ReplAIActionExtension/Info.plist;
@@ -1237,7 +1241,7 @@
 				VALIDATE_PRODUCT = YES;
 				CODE_SIGN_ENTITLEMENTS = Configuration/ReplAIActionExtension.entitlements;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = RS8JSBN29A;
 				GENERATE_INFOPLIST_FILE = NO;
 				INFOPLIST_FILE = ReplAIActionExtension/Info.plist;
@@ -1308,7 +1312,7 @@
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = RS8JSBN29A;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0.1;
@@ -1380,7 +1384,7 @@
 				VALIDATE_PRODUCT = YES;
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 6;
+				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = RS8JSBN29A;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0.1;

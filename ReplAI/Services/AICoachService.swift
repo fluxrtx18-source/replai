@@ -1,3 +1,4 @@
+import Foundation
 import FoundationModels
 
 protocol ConversationAnalyzing: Sendable {
@@ -28,7 +29,40 @@ actor AICoachService: ConversationAnalyzing {
         text.count > maxInputLength ? String(text.suffix(maxInputLength)) : text
     }
 
+    /// Plain-language reason the on-device model cannot run, shown instead of a generic failure.
+    enum ModelUnavailableError: LocalizedError, Equatable {
+        case deviceNotEligible
+        case appleIntelligenceNotEnabled
+        case modelNotReady
+
+        var errorDescription: String? {
+            switch self {
+            case .deviceNotEligible:
+                String(localized: "ReplAI needs a device that supports Apple Intelligence.")
+            case .appleIntelligenceNotEnabled:
+                String(localized: "Turn on Apple Intelligence in Settings to use ReplAI.")
+            case .modelNotReady:
+                String(localized: "Apple Intelligence is still getting ready. Please try again in a few minutes.")
+            }
+        }
+    }
+
+    /// Maps the model's availability to the error to show, or nil when it can run.
+    static func unavailableError(for availability: SystemLanguageModel.Availability) -> ModelUnavailableError? {
+        switch availability {
+        case .available: nil
+        case .unavailable(.deviceNotEligible): .deviceNotEligible
+        case .unavailable(.appleIntelligenceNotEnabled): .appleIntelligenceNotEnabled
+        // modelNotReady and any reason added in a later OS: the model may come back, so ask to retry.
+        case .unavailable: .modelNotReady
+        }
+    }
+
     func analyze(conversationText: String) async throws -> ConversationAnalysis {
+        if let error = Self.unavailableError(for: SystemLanguageModel.default.availability) {
+            throw error
+        }
+
         let input = Self.truncated(conversationText)
             // Prevent prompt-structure injection: if a screenshot contains the
             // literal string "</conversation>", it would close the XML delimiter
