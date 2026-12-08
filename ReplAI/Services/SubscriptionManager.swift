@@ -23,7 +23,12 @@ final class SubscriptionManager {
     private(set) var purchaseError: String?
     private(set) var isRestoring = false
 
-    var isSubscribed: Bool { !activeProductIDs.isEmpty }
+    var isSubscribed: Bool {
+        #if DEBUG
+        if ScreenshotFixture.isSubscribed { return true }
+        #endif
+        return !activeProductIDs.isEmpty
+    }
 
     // MARK: - Private
     @ObservationIgnored

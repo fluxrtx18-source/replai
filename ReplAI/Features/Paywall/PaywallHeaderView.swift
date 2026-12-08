@@ -2,21 +2,21 @@ import SwiftUI
 
 struct PaywallHeaderView: View {
     var body: some View {
-        VStack(spacing: AppDesign.Spacing.sm) {
-            Image(systemName: "heart.text.clipboard.fill")
-                .font(.system(size: 56))
-                .foregroundStyle(AppDesign.Color.accentGradient)
+        VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
+            Text("Unlock ReplAI")
+                .appFont(AppDesign.Typography.paywallTitle)
+                .foregroundStyle(AppDesign.Color.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+
+            Rectangle()
+                .fill(AppDesign.Color.accent)
+                .frame(width: 56, height: 2)
                 .accessibilityHidden(true)
 
-            Text("Unlock ReplAI")
-                .font(AppDesign.Font.title)
-                .foregroundStyle(AppDesign.Color.textPrimary)
-
-            Text("Unlimited analyses. Always the right words.")
-                .font(AppDesign.Font.body)
+            Text("All \(ReplyTone.allCases.count) tones. Full emotional insight.")
+                .appFont(AppDesign.Typography.body)
                 .foregroundStyle(AppDesign.Color.textSecondary)
-                .multilineTextAlignment(.center)
         }
-        .padding(.top, AppDesign.Spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

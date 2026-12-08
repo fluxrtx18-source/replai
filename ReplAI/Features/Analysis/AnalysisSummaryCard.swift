@@ -6,22 +6,24 @@ struct AnalysisSummaryCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
-            Label("What's happening", systemImage: "brain.head.profile")
-                .font(AppDesign.Font.headline)
+            Text("What's happening")
+                .appFont(AppDesign.Typography.cardTitle)
                 .foregroundStyle(AppDesign.Color.accent)
+                .accessibilityAddTraits(.isHeader)
 
             Text(summary)
-                .font(AppDesign.Font.body)
+                .appFont(AppDesign.Typography.body)
                 .foregroundStyle(AppDesign.Color.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(AppDesign.Spacing.md)
+        .padding(.vertical, 14)
+        .padding(.horizontal, AppDesign.Spacing.md)
         .background(AppDesign.Color.surface)
-        .clipShape(.rect(cornerRadius: AppDesign.Radius.md))
+        .clipShape(.rect(cornerRadius: AppDesign.Radius.card))
         .overlay {
-            RoundedRectangle(cornerRadius: AppDesign.Radius.md)
-                .strokeBorder(AppDesign.Color.accent.opacity(0.35), lineWidth: 1)
+            RoundedRectangle(cornerRadius: AppDesign.Radius.card)
+                .strokeBorder(AppDesign.Color.accent, lineWidth: 1)
         }
     }
 }

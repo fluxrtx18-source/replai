@@ -9,7 +9,7 @@ struct AnalysisView: View {
     @Environment(SubscriptionManager.self) private var subscriptionManager
     @Environment(\.dismiss)               private var dismiss
 
-    @State private var viewModel = AnalysisViewModel()
+    @State private var viewModel = AnalysisViewModel.live()
     @State private var showPaywall = false
     /// Toggled on each retry to re-trigger `.task(id:)`.
     /// SwiftUI cancels the previous task automatically before starting the new
@@ -28,6 +28,12 @@ struct AnalysisView: View {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Close", action: dismiss.callAsFunction)
                         .foregroundStyle(AppDesign.Color.textSecondary)
+                }
+                ToolbarItem(placement: .principal) {
+                    Text("ReplAI")
+                        .appFont(AppDesign.Typography.headline)
+                        .foregroundStyle(AppDesign.Color.textPrimary)
+                        .accessibilityAddTraits(.isHeader)
                 }
             }
             .sheet(isPresented: $showPaywall) {

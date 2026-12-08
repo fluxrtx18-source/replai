@@ -13,17 +13,19 @@ struct PaywallView: View {
                 AppDesign.Color.background.ignoresSafeArea()
 
                 ScrollView {
-                    VStack(spacing: AppDesign.Spacing.xl) {
+                    VStack(spacing: 20) {
                         PaywallHeaderView()
                         PaywallFeaturesCard()
                         plansSection
                         PaywallFooterView(
                             purchaseError: subscriptionManager.purchaseError,
+                            purchaseNotice: subscriptionManager.purchaseNotice,
                             isRestoring: subscriptionManager.isRestoring,
                             onRestore: { Task { await subscriptionManager.restore() } }
                         )
                     }
-                    .padding(AppDesign.Spacing.md)
+                    .padding(.vertical, AppDesign.Spacing.sm)
+                    .padding(.horizontal, AppDesign.Spacing.md)
                 }
                 .scrollIndicators(.hidden)
             }
@@ -82,16 +84,19 @@ struct PaywallView: View {
                 // Products failed to load (network error, or StoreKit sandbox not configured).
                 VStack(spacing: AppDesign.Spacing.sm) {
                     Text("Could not load plans")
-                        .font(AppDesign.Font.subhead)
+                        .appFont(AppDesign.Typography.subheadline)
                         .foregroundStyle(AppDesign.Color.textSecondary)
+                        .multilineTextAlignment(.center)
                     Button("Retry") {
                         Task { await subscriptionManager.loadProducts() }
                     }
-                    .font(AppDesign.Font.subhead)
+                    .appFont(AppDesign.Typography.subheadline)
                     .foregroundStyle(AppDesign.Color.accent)
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(AppDesign.Spacing.md)
+                .padding(.vertical, 24)
             } else {
                 ForEach(subscriptionManager.products) { product in
                     PlanRowView(
@@ -108,24 +113,23 @@ struct PaywallView: View {
             } label: {
                 Group {
                     if viewModel.isPurchasing {
-                        ProgressView().tint(.white)
+                        ProgressView().tint(AppDesign.Color.onAccent)
                     } else {
                         Text("Continue")
-                            .font(AppDesign.Font.headline)
+                            .appFont(AppDesign.Typography.headline)
                     }
                 }
                 .frame(maxWidth: .infinity)
-                .frame(height: 56)
+                .frame(minHeight: 56)
                 .background(
-                    canPurchase
-                        ? AnyShapeStyle(AppDesign.Color.accentGradient)
-                        : AnyShapeStyle(AppDesign.Color.textSecondary.opacity(0.3))
+                    canPurchase || viewModel.isPurchasing
+                        ? AppDesign.Color.accent
+                        : AppDesign.Color.textSecondary.opacity(0.6)
                 )
-                .foregroundStyle(.white)
-                .clipShape(.rect(cornerRadius: AppDesign.Radius.md))
+                .foregroundStyle(canPurchase || viewModel.isPurchasing ? AppDesign.Color.onAccent : AppDesign.Color.textPrimary)
+                .clipShape(.rect(cornerRadius: AppDesign.Radius.control))
             }
             .disabled(!canPurchase)
-            .opacity(canPurchase ? 1 : 0.6)
             .animation(AppDesign.Anim.snappy, value: canPurchase)
             .padding(.top, AppDesign.Spacing.xs)
         }

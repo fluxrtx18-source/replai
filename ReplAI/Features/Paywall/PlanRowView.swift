@@ -14,10 +14,20 @@ struct PlanRowView: View {
         guard let weekly = weeklyProduct,
               product.id != SubscriptionManager.weeklyID else { return nil }
         let weeksInPeriod: Decimal = product.id == SubscriptionManager.yearlyID ? 52 : Decimal(52) / Decimal(12)
-        let equivalentWeekly = weekly.price * weeksInPeriod
+        return Self.savingsPercent(price: product.price, weeklyPrice: weekly.price, weeksInPeriod: weeksInPeriod)
+    }
+
+    /// Rounded savings vs. weekly pricing; nil when there is no real saving (never shows 0% or negative).
+    nonisolated static func savingsPercent(price: Decimal, weeklyPrice: Decimal, weeksInPeriod: Decimal) -> Int? {
+        let equivalentWeekly = weeklyPrice * weeksInPeriod
         guard equivalentWeekly > 0 else { return nil }
-        let savings = ((equivalentWeekly - product.price) / equivalentWeekly * 100) as NSDecimalNumber
-        return savings.intValue
+        let raw = (equivalentWeekly - price) / equivalentWeekly * 100
+        let pct = NSDecimalNumber(decimal: raw)
+            .rounding(accordingToBehavior: NSDecimalNumberHandler(
+                roundingMode: .plain, scale: 0, raiseOnExactness: false,
+                raiseOnOverflow: false, raiseOnUnderflow: false, raiseOnDivideByZero: false))
+            .intValue
+        return pct > 0 ? pct : nil
     }
 
     private var periodLabel: String {
@@ -33,41 +43,29 @@ struct PlanRowView: View {
 
     var body: some View {
         Button(action: onSelect) {
-            HStack {
+            HStack(spacing: 0) {
                 VStack(alignment: .leading, spacing: AppDesign.Spacing.xs) {
-                    HStack(spacing: AppDesign.Spacing.sm) {
-                        Text(product.displayName)
-                            .font(AppDesign.Font.headline)
-                            .foregroundStyle(AppDesign.Color.textPrimary)
-
-                        if isBestValue {
-                            BadgeView(text: "Best Value", color: AppDesign.Color.accent)
-                        }
-
-                        if let pct = savingsPercent {
-                            BadgeView(text: String(format: String(localized: "save.percent"), pct), color: AppDesign.Color.savings)
-                        }
+                    // Wraps to a vertical layout at accessibility sizes / long translations.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: AppDesign.Spacing.sm) { titleContent }
+                        VStack(alignment: .leading, spacing: AppDesign.Spacing.xs) { titleContent }
                     }
 
-                    HStack(spacing: 2) {
-                        Text(product.displayPrice)
-                            .font(AppDesign.Font.subhead)
-                            .foregroundStyle(AppDesign.Color.textSecondary)
-                        Text(periodLabel)
-                            .font(.system(size: 12, weight: .regular, design: .rounded))
-                            .foregroundStyle(AppDesign.Color.textSecondary.opacity(0.7))
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 6) { priceContent }
+                        VStack(alignment: .leading, spacing: 2) { priceContent }
                     }
                 }
 
-                Spacer()
+                Spacer(minLength: AppDesign.Spacing.sm)
 
                 SelectionIndicator(isSelected: isSelected)
             }
             .padding(AppDesign.Spacing.md)
-            .background(AppDesign.Color.surface)
-            .clipShape(.rect(cornerRadius: AppDesign.Radius.md))
+            .background(isSelected ? AppDesign.Color.accentTint : AppDesign.Color.surface)
+            .clipShape(.rect(cornerRadius: AppDesign.Radius.card))
             .overlay {
-                RoundedRectangle(cornerRadius: AppDesign.Radius.md)
+                RoundedRectangle(cornerRadius: AppDesign.Radius.card)
                     .strokeBorder(
                         isSelected ? AppDesign.Color.accent : AppDesign.Color.border,
                         lineWidth: isSelected ? 2 : 1
@@ -76,6 +74,33 @@ struct PlanRowView: View {
             .animation(AppDesign.Anim.snappy, value: isSelected)
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    @ViewBuilder
+    private var priceContent: some View {
+        Text(product.displayPrice)
+            .appFont(AppDesign.Typography.monoFootnote)
+            .foregroundStyle(AppDesign.Color.textSecondary)
+        Text(periodLabel)
+            .appFont(AppDesign.Typography.monoCaption)
+            .foregroundStyle(AppDesign.Color.textSecondary)
+    }
+
+    @ViewBuilder
+    private var titleContent: some View {
+        Text(product.displayName)
+            .appFont(AppDesign.Typography.headline)
+            .foregroundStyle(AppDesign.Color.textPrimary)
+            .fixedSize(horizontal: false, vertical: true)
+
+        if isBestValue {
+            BadgeView(text: String(localized: "Best Value"), isAccent: true)
+        }
+
+        if let pct = savingsPercent {
+            BadgeView(text: String(format: String(localized: "save.percent"), pct), isAccent: false)
+        }
     }
 }
 
@@ -83,16 +108,21 @@ struct PlanRowView: View {
 
 private struct BadgeView: View {
     let text: String
-    let color: Color
+    let isAccent: Bool
 
     var body: some View {
         Text(text)
-            .font(.system(size: 10, weight: .bold, design: .rounded))
-            .foregroundStyle(.white)
-            .padding(.horizontal, 6)
-            .padding(.vertical, 2)
-            .background(color)
+            .appFont(AppDesign.Typography.captionSemibold)
+            .foregroundStyle(isAccent ? AppDesign.Color.onAccent : AppDesign.Color.textPrimary)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 3)
+            .background(isAccent ? AppDesign.Color.accent : AppDesign.Color.surfaceOverlay)
             .clipShape(.capsule)
+            .overlay {
+                if !isAccent {
+                    Capsule().strokeBorder(AppDesign.Color.border, lineWidth: 1)
+                }
+            }
     }
 }
 
@@ -114,5 +144,6 @@ private struct SelectionIndicator: View {
                     .frame(width: 12, height: 12)
             }
         }
+        .accessibilityHidden(true)
     }
 }

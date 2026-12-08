@@ -2,6 +2,7 @@ import SwiftUI
 
 struct PaywallFooterView: View {
     let purchaseError: String?
+    var purchaseNotice: String? = nil
     let isRestoring: Bool
     let onRestore: () -> Void
 
@@ -12,8 +13,15 @@ struct PaywallFooterView: View {
         VStack(spacing: AppDesign.Spacing.sm) {
             if let error = purchaseError {
                 Text(error)
-                    .font(AppDesign.Font.subhead)
-                    .foregroundStyle(.red)
+                    .appFont(AppDesign.Typography.subheadline)
+                    .foregroundStyle(AppDesign.Color.danger)
+                    .multilineTextAlignment(.center)
+            }
+
+            if let notice = purchaseNotice {
+                Text(notice)
+                    .appFont(AppDesign.Typography.subheadline)
+                    .foregroundStyle(AppDesign.Color.textPrimary)
                     .multilineTextAlignment(.center)
             }
 
@@ -29,24 +37,43 @@ struct PaywallFooterView: View {
                     Text("Restore Purchases")
                 }
             }
-            .font(AppDesign.Font.subhead)
+            .appFont(AppDesign.Typography.subheadline)
             .foregroundStyle(AppDesign.Color.textSecondary)
+            .frame(minHeight: 44)
+            .contentShape(Rectangle())
             .disabled(isRestoring)
 
             Text("Subscription auto-renews. Cancel anytime in Settings.")
-                .font(.caption)
-                .foregroundStyle(AppDesign.Color.textSecondary.opacity(0.7))
+                .appFont(AppDesign.Typography.caption)
+                .foregroundStyle(AppDesign.Color.textSecondary)
                 .multilineTextAlignment(.center)
 
-            HStack(spacing: AppDesign.Spacing.md) {
-                Link("Privacy Policy", destination: Self.privacyURL)
-                Text("·")
-                    .foregroundStyle(AppDesign.Color.textSecondary.opacity(0.5))
-                Link("Terms of Service", destination: Self.termsURL)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: AppDesign.Spacing.md) { legalLinks(showsSeparator: true) }
+                VStack(spacing: 0) { legalLinks(showsSeparator: false) }
             }
-            .font(.caption)
-            .foregroundStyle(AppDesign.Color.textSecondary.opacity(0.7))
+            .appFont(AppDesign.Typography.footnote)
+            .foregroundStyle(AppDesign.Color.textSecondary)
+            .tint(AppDesign.Color.textSecondary)
         }
         .padding(.bottom, AppDesign.Spacing.lg)
+        .onChange(of: purchaseError) { _, new in
+            if let new { AccessibilityNotification.Announcement(new).post() }
+        }
+        .onChange(of: purchaseNotice) { _, new in
+            if let new { AccessibilityNotification.Announcement(new).post() }
+        }
+    }
+
+    @ViewBuilder
+    private func legalLinks(showsSeparator: Bool) -> some View {
+        Link("Privacy Policy", destination: Self.privacyURL)
+            .frame(minHeight: 44)
+        if showsSeparator {
+            Text("·")
+                .accessibilityHidden(true)
+        }
+        Link("Terms of Service", destination: Self.termsURL)
+            .frame(minHeight: 44)
     }
 }

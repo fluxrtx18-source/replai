@@ -13,7 +13,7 @@ struct HomeView: View {
                 AppDesign.Color.background.ignoresSafeArea()
 
                 ScrollView {
-                    VStack(spacing: AppDesign.Spacing.xl) {
+                    VStack(alignment: .leading, spacing: 18) {
                         HomeHeaderView()
                         // Badge only shown for free users — subscribers don't need the nudge.
                         if !subscriptionManager.isSubscribed {
@@ -23,9 +23,9 @@ struct HomeView: View {
                         HomeActionSection(
                             onImage: { selectedImage = IdentifiableImage(image: $0) }
                         )
-                        Spacer(minLength: AppDesign.Spacing.xxl)
                     }
-                    .padding(AppDesign.Spacing.md)
+                    .padding(.horizontal, AppDesign.Spacing.lg)
+                    .padding(.vertical, AppDesign.Spacing.md)
                 }
                 .scrollIndicators(.hidden)
             }
@@ -34,8 +34,10 @@ struct HomeView: View {
                 if !subscriptionManager.isSubscribed {
                     ToolbarItem(placement: .topBarTrailing) {
                         Button("Upgrade", action: openPaywall)
-                            .font(AppDesign.Font.subhead)
+                            .appFont(AppDesign.Typography.headline)
                             .foregroundStyle(AppDesign.Color.accent)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(Rectangle())
                     }
                 }
             }
@@ -46,6 +48,15 @@ struct HomeView: View {
                 PaywallView()
             }
             .onOpenURL(perform: handleIncomingURL)
+            #if DEBUG
+            .task {
+                switch ScreenshotFixture.screen {
+                case "analysis", "error": selectedImage = IdentifiableImage(image: UIImage())
+                case "paywall":  showPaywall = true
+                default:         break
+                }
+            }
+            #endif
             .onForeground {
                 usageTracker.refresh()
                 // Refresh subscription status on every foreground transition.
@@ -131,7 +142,7 @@ struct HomeView: View {
 
 private extension View {
     func onForeground(perform action: @escaping () -> Void) -> some View {
-        onReceive(NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)) { _ in
+        onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             action()
         }
     }

@@ -2,18 +2,19 @@ import SwiftUI
 
 struct PaywallFeaturesCard: View {
     var body: some View {
-        VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
+        VStack(spacing: 0) {
             // ReplyTone.allCases.count keeps the count in sync if tones are added later.
-            FeatureRowView(icon: "text.bubble.fill",   text: "All \(ReplyTone.allCases.count) tone-matched reply styles")
-            FeatureRowView(icon: "brain.head.profile", text: "Emotional insight for every conversation")
-            FeatureRowView(icon: "lock.shield.fill",   text: "100% on-device — fully private")
-            FeatureRowView(icon: "doc.on.doc.fill",    text: "Tap any reply to copy instantly")
+            FeatureRowView(text: "All \(ReplyTone.allCases.count) tone-matched reply styles")
+            FeatureRowView(text: "Emotional insight for every conversation")
+            FeatureRowView(text: "100% on-device — fully private")
+            FeatureRowView(text: "Tap any reply to copy instantly", showsDivider: false)
         }
-        .padding(AppDesign.Spacing.md)
+        .padding(.vertical, 4)
+        .padding(.horizontal, AppDesign.Spacing.md)
         .background(AppDesign.Color.surface)
-        .clipShape(.rect(cornerRadius: AppDesign.Radius.md))
+        .clipShape(.rect(cornerRadius: AppDesign.Radius.card))
         .overlay {
-            RoundedRectangle(cornerRadius: AppDesign.Radius.md)
+            RoundedRectangle(cornerRadius: AppDesign.Radius.card)
                 .strokeBorder(AppDesign.Color.border, lineWidth: 1)
         }
     }

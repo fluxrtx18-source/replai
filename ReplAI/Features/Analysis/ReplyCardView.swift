@@ -19,7 +19,7 @@ struct ReplyCardView: View {
         // and what action is available, without exposing paid content.
         .accessibilityLabel(isLocked
             ? "\(tone.displayName) reply — locked"
-            : "\(tone.displayName) reply: \(replyText)")
+            : "\(isRecommended ? String(localized: "Suggested") + ". " : "")\(tone.displayName) reply: \(replyText)")
         .accessibilityHint(isLocked
             ? Text("Double-tap to upgrade")
             : isCopied ? Text("Copied to clipboard") : Text("Double-tap to copy"))
@@ -27,129 +27,120 @@ struct ReplyCardView: View {
     }
 
     private var cardContent: some View {
-        VStack(alignment: .leading, spacing: AppDesign.Spacing.md) {
+        VStack(alignment: .leading, spacing: 12) {
             headerRow
-            
+
             if isLocked {
-                // Blurred reply preview + lock badge to surface the upgrade prompt
+                // Blurred reply preview + lock pill to surface the upgrade prompt
                 // without hiding that there is content behind the gate.
                 ZStack {
-                    Text(replyText)
-                        .font(AppDesign.Font.body)
-                        .foregroundStyle(AppDesign.Color.textPrimary.opacity(0.95))
-                        .lineSpacing(4)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .multilineTextAlignment(.leading)
+                    replyBody
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .blur(radius: 5)
-                        // Rasterise the blurred text into a single Metal texture.
-                        // Without drawingGroup(), the GPU re-runs the Gaussian blur
-                        // kernel every frame during scroll and copy-feedback animation
-                        // — once per locked card (up to 5 simultaneous). With it, the
-                        // cost is paid once on first render and the bitmap is reused.
+                        // Rasterise the blurred text once instead of re-running the
+                        // Gaussian blur every frame during scroll/copy animation.
                         .drawingGroup()
                         .allowsHitTesting(false)
                         // Hide from VoiceOver — the reply text is a paid feature.
                         // The parent Button's accessibilityLabel is set conditionally
-                        // below so locked cards never announce the actual reply.
+                        // above so locked cards never announce the actual reply.
                         .accessibilityHidden(true)
 
-                    HStack(spacing: AppDesign.Spacing.xs) {
+                    HStack(spacing: 6) {
                         Image(systemName: "lock.fill")
-                            .font(.system(size: 12))
+                            .accessibilityHidden(true)
                         Text("Upgrade to unlock")
-                            .font(.system(size: 13, weight: .semibold, design: .rounded))
                     }
+                    .appFont(AppDesign.Typography.footnoteSemibold)
                     .foregroundStyle(AppDesign.Color.accent)
-                    .padding(.horizontal, AppDesign.Spacing.md)
+                    .padding(.horizontal, 14)
                     .padding(.vertical, AppDesign.Spacing.sm)
-                    .background(.ultraThinMaterial)
-                    .clipShape(Capsule())
+                    .background(AppDesign.Color.surfaceOverlay, in: .capsule)
+                    .overlay(Capsule().strokeBorder(AppDesign.Color.accent, lineWidth: 1))
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             } else {
-                Text(replyText)
-                    .font(AppDesign.Font.body)
-                    .foregroundStyle(AppDesign.Color.textPrimary.opacity(0.95))
-                    .lineSpacing(4)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .multilineTextAlignment(.leading)
+                replyBody
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(AppDesign.Spacing.md)
-        // Background mixing surface color with a subtle tone glow
-        .background(
-            ZStack {
-                AppDesign.Color.surface
-                
-                LinearGradient(
-                    colors: [tone.color.opacity(isCopied ? 0.35 : 0.08), .clear],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-            }
-        )
-        // Elegant glass finish
-        .background(.ultraThinMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: AppDesign.Radius.lg, style: .continuous))
+        .background(AppDesign.Color.surface)
+        .clipShape(RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
         .overlay {
-            RoundedRectangle(cornerRadius: AppDesign.Radius.lg, style: .continuous)
+            RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous)
                 .strokeBorder(
-                    isCopied ? tone.color : AppDesign.Color.border.opacity(0.5),
+                    isCopied ? AppDesign.Color.accent : AppDesign.Color.border,
                     lineWidth: isCopied ? 2 : 1
                 )
         }
-        .shadow(color: .black.opacity(0.3), radius: 12, y: 6)
+        .contentShape(Rectangle())
         .animation(AppDesign.Anim.snappy, value: isCopied)
     }
 
+    private var replyBody: some View {
+        Text(replyText)
+            .appFont(AppDesign.Typography.body)
+            .foregroundStyle(AppDesign.Color.textPrimary)
+            .fixedSize(horizontal: false, vertical: true)
+            .multilineTextAlignment(.leading)
+    }
+
+    private var toneLabel: some View {
+        Text(tone.displayName)
+            .appFont(AppDesign.Typography.toneLabel)
+            .foregroundStyle(isCopied ? AppDesign.Color.accent : AppDesign.Color.textPrimary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private var suggestedPill: some View {
+        HStack(spacing: 3) {
+            Image(systemName: "sparkles")
+            Text("Suggested")
+        }
+        .appFont(AppDesign.Typography.captionSemibold)
+        .foregroundStyle(AppDesign.Color.accent)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .overlay(Capsule().strokeBorder(AppDesign.Color.accent, lineWidth: 1))
+        .transition(.scale.combined(with: .opacity))
+    }
+
+    private var copyPill: some View {
+        let color = isCopied ? AppDesign.Color.accent : AppDesign.Color.textSecondary
+        return HStack(spacing: AppDesign.Spacing.xs) {
+            Image(systemName: isCopied ? "checkmark" : "doc.on.doc")
+            Text(isCopied ? "Copied" : "Copy")
+        }
+        .appFont(AppDesign.Typography.captionSemibold)
+        .foregroundStyle(color)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 5)
+        .overlay(Capsule().strokeBorder(isCopied ? AppDesign.Color.accent : AppDesign.Color.border, lineWidth: 1))
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+    }
+
+    /// Wraps instead of truncating at large Dynamic Type sizes.
     private var headerRow: some View {
-        HStack {
-            // Tone Badge
-            HStack(spacing: AppDesign.Spacing.xs) {
-                Image(systemName: tone.icon)
-                Text(tone.displayName.uppercased())
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
-                    .tracking(0.5)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: AppDesign.Spacing.sm) {
+                toneLabel
+                if isRecommended { suggestedPill }
+                Spacer(minLength: AppDesign.Spacing.sm)
+                if !isLocked { copyPill }
             }
-            .padding(.horizontal, AppDesign.Spacing.sm)
-            .padding(.vertical, 6)
-            .background(tone.color.opacity(isCopied ? 0.25 : 0.15))
-            .foregroundStyle(tone.color)
-            .clipShape(.capsule)
-            .overlay(
-                Capsule().strokeBorder(tone.color.opacity(isCopied ? 0.6 : 0.3), lineWidth: 1)
-            )
-
-            // Suggested badge — shown when the model recommends this tone
-            if isRecommended {
-                HStack(spacing: 3) {
-                    Image(systemName: "sparkles")
-                    Text("Suggested")
-                        .font(.system(size: 11, weight: .semibold, design: .rounded))
+            VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
+                HStack(spacing: AppDesign.Spacing.sm) {
+                    toneLabel
+                    if isRecommended { suggestedPill }
                 }
-                .foregroundStyle(AppDesign.Color.accent)
-                .padding(.horizontal, AppDesign.Spacing.sm)
-                .padding(.vertical, 4)
-                .background(AppDesign.Color.accent.opacity(0.12))
-                .clipShape(.capsule)
-                .overlay(Capsule().strokeBorder(AppDesign.Color.accent.opacity(0.3), lineWidth: 1))
-                .transition(.scale.combined(with: .opacity))
+                if !isLocked { copyPill }
             }
-
-            Spacer()
-
-            // Copy Action Label
-            HStack(spacing: AppDesign.Spacing.xs) {
-                Image(systemName: isCopied ? "checkmark" : "doc.on.doc")
-                Text(isCopied ? "Copied" : "Copy")
-                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+            VStack(alignment: .leading, spacing: AppDesign.Spacing.sm) {
+                toneLabel
+                if isRecommended { suggestedPill }
+                if !isLocked { copyPill }
             }
-            .foregroundStyle(isCopied ? tone.color : AppDesign.Color.textSecondary)
-            .padding(.horizontal, AppDesign.Spacing.sm)
-            .padding(.vertical, 6)
-            .background(isCopied ? tone.color.opacity(0.12) : Color.white.opacity(0.04))
-            .clipShape(.capsule)
         }
         .accessibilityElement(children: .combine)
     }

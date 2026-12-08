@@ -13,16 +13,22 @@ struct ShareView: View {
 
             VStack(spacing: AppDesign.Spacing.lg) {
                 Image(systemName: "arrow.up.forward.app.fill")
-                    .font(.system(size: 48))
-                    .foregroundStyle(AppDesign.Color.accentGradient)
+                    .font(.system(size: 56))
+                    .foregroundStyle(AppDesign.Color.accent)
+                    .accessibilityHidden(true)
 
                 Text(statusMessage)
-                    .font(AppDesign.Font.headline)
+                    .appFont(AppDesign.Typography.headline)
                     .foregroundStyle(AppDesign.Color.textPrimary)
+                    .multilineTextAlignment(.center)
 
                 ProgressView()
                     .tint(AppDesign.Color.accent)
+                    .controlSize(.regular)
+                    .scaleEffect(1.4)
+                    .frame(minWidth: 28, minHeight: 28)
             }
+            .padding(.horizontal, AppDesign.Spacing.xl)
         }
         .task {
             await processSharedItems()

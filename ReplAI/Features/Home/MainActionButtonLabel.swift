@@ -5,21 +5,19 @@ struct MainActionButtonLabel: View {
     let isLoading: Bool
 
     var body: some View {
-        HStack(spacing: AppDesign.Spacing.sm) {
+        HStack(spacing: 10) {
             if isLoading {
                 ProgressView()
-                    .tint(.white)
+                    .tint(AppDesign.Color.onAccent)
             } else {
                 Image(systemName: "photo.on.rectangle.angled")
-                    .font(.title2)
                 Text("Choose Screenshot")
-                    .font(AppDesign.Font.headline)
+                    .appFont(AppDesign.Typography.headline)
             }
         }
+        .foregroundStyle(AppDesign.Color.onAccent)
         .frame(maxWidth: .infinity)
-        .frame(height: 56)
-        .background(AppDesign.Color.accentGradient)
-        .foregroundStyle(.white)
-        .clipShape(.rect(cornerRadius: AppDesign.Radius.md))
+        .frame(minHeight: 56)
+        .background(AppDesign.Color.accent, in: .rect(cornerRadius: AppDesign.Radius.card))
     }
 }

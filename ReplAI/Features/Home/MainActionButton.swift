@@ -16,11 +16,13 @@ struct MainActionButton: View {
             // avoiding a @Sendable closure capturing @State.
             Color.clear
                 .frame(maxWidth: .infinity)
-                .frame(height: 56)
+                .frame(minHeight: 56)
         }
+        .accessibilityLabel("Choose Screenshot")
         .overlay {
             MainActionButtonLabel(isLoading: isLoading)
                 .allowsHitTesting(false)
+                .accessibilityHidden(true)
         }
         .onChange(of: pickerItem) {
             loadImage()
@@ -44,12 +46,12 @@ struct MainActionButton: View {
             do {
                 guard let data  = try await item.loadTransferable(type: Data.self),
                       let image = UIImage(data: data) else {
-                    loadError = "The photo couldn't be read. Try choosing a different image."
+                    loadError = String(localized: "The photo couldn't be read. Try choosing a different image.")
                     return
                 }
                 onImage(image)
             } catch {
-                loadError = "Couldn't load the photo from your library. Please try again."
+                loadError = String(localized: "Couldn't load the photo from your library. Please try again.")
             }
         }
     }

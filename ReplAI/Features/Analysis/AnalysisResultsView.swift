@@ -23,9 +23,10 @@ struct AnalysisResultsView: View {
                 }
 
                 Text("Choose your reply")
-                    .font(AppDesign.Font.headline)
+                    .appFont(AppDesign.Typography.sectionItalic)
                     .foregroundStyle(AppDesign.Color.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
 
                 // D1: Only PaywallGate.freeTone is available without a subscription.
                 ForEach(ReplyTone.allCases) { tone in
@@ -42,7 +43,8 @@ struct AnalysisResultsView: View {
 
                 Spacer(minLength: AppDesign.Spacing.xxl)
             }
-            .padding(AppDesign.Spacing.md)
+            .padding(.vertical, 12)
+            .padding(.horizontal, AppDesign.Spacing.md)
         }
         .scrollIndicators(.hidden)
         .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .bottom)))
@@ -54,35 +56,47 @@ struct AnalysisResultsView: View {
     /// The content is rendered but obscured so the user can sense its presence.
     private var lockedSummaryCard: some View {
         ZStack {
-            AnalysisSummaryCard(summary: analysis.emotionalSummary)
-                .blur(radius: 8)
-                .allowsHitTesting(false)
-                // Hide from VoiceOver — the real summary is a paid feature.
-                // The overlay button below provides the accessible upgrade affordance.
-                .accessibilityHidden(true)
+            // Hidden from VoiceOver — the real summary is a paid feature.
+            // The overlay button below provides the accessible upgrade affordance.
+            VStack(alignment: .leading, spacing: 6) {
+                Text("What's happening")
+                    .appFont(AppDesign.Typography.insightTitle)
+                    .foregroundStyle(AppDesign.Color.accent)
+                    .blur(radius: 6)
+                Text(analysis.emotionalSummary)
+                    .appFont(AppDesign.Typography.subheadline)
+                    .foregroundStyle(AppDesign.Color.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .blur(radius: 8)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(AppDesign.Spacing.md)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
 
             Button(action: onUpgrade) {
                 VStack(spacing: AppDesign.Spacing.xs) {
-                    Image(systemName: "brain.head.profile")
-                        .font(.title2)
-                        .foregroundStyle(AppDesign.Color.accent)
-
                     Text("Emotional insight")
-                        .font(AppDesign.Font.headline)
+                        .appFont(AppDesign.Typography.subheadlineSemibold)
                         .foregroundStyle(AppDesign.Color.textPrimary)
 
                     Text("See what's really happening in this conversation")
-                        .font(AppDesign.Font.subhead)
+                        .appFont(AppDesign.Typography.footnote)
                         .foregroundStyle(AppDesign.Color.textSecondary)
                         .multilineTextAlignment(.center)
                 }
                 .padding(AppDesign.Spacing.md)
-                .background(.ultraThinMaterial)
-                .clipShape(RoundedRectangle(cornerRadius: AppDesign.Radius.md, style: .continuous))
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .contentShape(Rectangle())
             }
             .accessibilityLabel("Emotional insight — upgrade to unlock")
             .accessibilityHint("Double-tap to view upgrade options")
         }
-        .clipShape(RoundedRectangle(cornerRadius: AppDesign.Radius.md, style: .continuous))
+        .background(AppDesign.Color.surface)
+        .clipShape(RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: AppDesign.Radius.card, style: .continuous)
+                .strokeBorder(AppDesign.Color.accent, lineWidth: 1)
+        }
     }
 }

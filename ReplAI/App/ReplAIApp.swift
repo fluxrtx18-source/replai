@@ -12,6 +12,7 @@ struct ReplAIApp: App {
                 .environment(usageTracker)
                 .environment(subscriptionManager)
                 .preferredColorScheme(.dark)
+                .tint(AppDesign.Color.accent)
                 .task {
                     await subscriptionManager.loadProducts()
                 }

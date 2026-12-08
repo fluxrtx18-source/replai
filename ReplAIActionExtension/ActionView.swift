@@ -46,6 +46,7 @@ struct ActionView: View {
                 }
             }
         }
+        .tint(AppDesign.Color.accent)
         .preferredColorScheme(.dark)
         .task { await loadAndAnalyze() }
     }
@@ -58,11 +59,23 @@ struct ActionView: View {
         case .idle:
             EmptyView()
 
-        case .extractingText:
-            LoadingView(message: "Reading your conversation...")
-
-        case .analyzing:
-            LoadingView(message: "Finding the right words...")
+        case .extractingText, .analyzing:
+            // Action frame 103:1110: one spinner and one line, not the Analysis-sheet stage list.
+            VStack(spacing: AppDesign.Spacing.lg) {
+                ProgressView()
+                    .controlSize(.large)
+                    .scaleEffect(1.2)
+                    .tint(AppDesign.Color.accent)
+                    .frame(minWidth: 44, minHeight: 44)
+                Text(viewModel.state == .analyzing
+                     ? LocalizedStringKey("Finding the right words...")
+                     : LocalizedStringKey("Reading your conversation..."))
+                    .appFont(AppDesign.Typography.body)
+                    .foregroundStyle(AppDesign.Color.textSecondary)
+                    .multilineTextAlignment(.center)
+            }
+            .padding(.horizontal, AppDesign.Spacing.xl)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
 
         case .complete:
             if let analysis = viewModel.analysis {
