@@ -155,7 +155,7 @@ Açık (Hüseyin karar verecek):
 - ~~Kod yeniden tasarımının zamanı.~~ → Hüseyin 2026-12-08: 1.0.1 (§15).
 - ~~Uygulama ikonu.~~ → Hüseyin 2026-12-08: B (serif R + bakır çizgi). Harf New York fontundan değil, özgün vektör çizimden (§15).
 - Mağaza görselleri: pre-submission, ertelendi; gönderim öncesi karar (§15).
-- D7 (metadata, medium): 'Six reply tones' vaadi free/paid ayrımı olmadan veriliyor (store açıklaması ve Home metinleri).
+- ~~D7 (metadata, medium): 'Six reply tones' vaadi free/paid ayrımı olmadan veriliyor.~~ → Hüseyin 2026-12-08: 35 dilde açıklamaya Terms satırından önce bir paragraf eklendi (en: "Free and Premium: Calm replies are always free. A Premium subscription unlocks the other five tones and emotional insight."). Terimler uygulamanın çevirilerinden; bir çevirmen ve bir bağımsız denetçi ajan (13 dilde düzeltme). ASC'ye uygulandı, 35 dil geri okundu, fark yok; validate 0 engel. Görseller değişmedi. Riskli: fi ("ton" kelimesi düşük), he/ar-SA çift yönlü metin görünümü ASC'de bir kez bakılmalı.
 - ~~D10 (asc, medium): Terms/Privacy 13+ diyor, ASC hesaplanan derece 4+.~~ → Hüseyin 2026-12-08: belgeler 4+'ya uydurulur. `docs/terms.html` §3 (asgari yaş yok; reşit olmayanlar veli izniyle, abonelikler Ask to Buy ile) ve `docs/privacy.html` §7 (kimseden kişisel veri toplanmıyor, çocuklar dahil) yeniden yazıldı. ASC derecesine dokunulmadı.
 - D25 (code, low): NSPhotoLibraryUsageDescription yalnız İngilizce. PhotosPicker izin istemediği için metin hiç gösterilmeyebilir: silinsin mi, 32 dile çevrilsin mi?
 - D45 (asc, low): Weekly/Monthly ve Yearly aboneliklerde marketSettings farklı.
