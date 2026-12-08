@@ -115,3 +115,21 @@ struct AnalysisViewModelTests {
         #expect(vm.copiedTone == nil)
     }
 }
+
+// MARK: - AICoachService input truncation
+
+@Suite("AICoachService truncation")
+struct AICoachTruncationTests {
+    @Test("Keeps the newest messages when text exceeds the cap")
+    func keepsTail() {
+        let text = String(repeating: "a", count: 9_000) + "LAST"
+        let out = AICoachService.truncated(text)
+        #expect(out.count == 8_000)
+        #expect(out.hasSuffix("LAST"))
+    }
+
+    @Test("Short text is unchanged")
+    func shortUnchanged() {
+        #expect(AICoachService.truncated("hello") == "hello")
+    }
+}

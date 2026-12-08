@@ -16,8 +16,8 @@ settings:
     SWIFT_STRICT_CONCURRENCY: complete
     TARGETED_DEVICE_FAMILY: "1"
     IPHONEOS_DEPLOYMENT_TARGET: "26.0"
-    MARKETING_VERSION: "1.0"
-    CURRENT_PROJECT_VERSION: "1"
+    MARKETING_VERSION: "1.0.1"
+    CURRENT_PROJECT_VERSION: "5"
     DEVELOPMENT_TEAM: "RS8JSBN29A"
 
 schemes:
@@ -79,6 +79,9 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.huseyinataseven.replai.tests
         GENERATE_INFOPLIST_FILE: YES
+        SWIFT_EMIT_LOC_STRINGS: NO
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/ReplAI.app/ReplAI"
+        BUNDLE_LOADER: "$(TEST_HOST)"
     sources:
       - path: ReplAITests
     dependencies:

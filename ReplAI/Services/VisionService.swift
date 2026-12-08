@@ -43,6 +43,7 @@ actor VisionService: TextExtracting {
                     let request = VNRecognizeTextRequest()
                     request.revision = VNRecognizeTextRequest.currentRevision
                     request.recognitionLevel = .accurate
+                    request.automaticallyDetectsLanguage = true
 
                     let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
                     try handler.perform([request])
@@ -68,14 +69,20 @@ actor VisionService: TextExtracting {
     /// preserving aspect ratio. Returns the original unchanged if already within
     /// bounds. `UIGraphicsImageRenderer` is thread-safe on iOS 10+.
     private func downscaled(_ image: UIImage, toMaxDimension maxDimension: CGFloat) -> UIImage {
-        let longest = max(image.size.width, image.size.height)
+        // Work in pixels (size * scale) and render at scale 1; the default format
+        // would use the screen scale (3x) and enlarge the bitmap.
+        let pixelSize = CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
+        let longest = max(pixelSize.width, pixelSize.height)
         guard longest > maxDimension else { return image }
         let scale = maxDimension / longest
         let targetSize = CGSize(
-            width:  (image.size.width  * scale).rounded(),
-            height: (image.size.height * scale).rounded()
+            width:  (pixelSize.width  * scale).rounded(),
+            height: (pixelSize.height * scale).rounded()
         )
-        let renderer = UIGraphicsImageRenderer(size: targetSize)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let renderer = UIGraphicsImageRenderer(size: targetSize, format: format)
         return renderer.image { _ in image.draw(in: CGRect(origin: .zero, size: targetSize)) }
     }
 
@@ -85,8 +92,8 @@ actor VisionService: TextExtracting {
 
         var errorDescription: String? {
             switch self {
-            case .invalidImage:  "Could not read the image. Try again with a clear screenshot."
-            case .noTextFound:   "No text was found in the screenshot. Make sure it contains readable messages."
+            case .invalidImage:  String(localized: "Could not read the image. Try again with a clear screenshot.")
+            case .noTextFound:   String(localized: "No text was found in the screenshot. Make sure it contains readable messages.")
             }
         }
     }

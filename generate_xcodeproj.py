@@ -24,6 +24,7 @@ STABLE = {
     "target_app":    "5543841856FFCBB316A18FF7",  # ReplAI
     "target_ext":    "794DA2A13F496AC8E724EAD4",  # ReplAIShareExtension
     "target_action": "D5FAC4E2D57DAA6783D56344",  # ReplAIActionExtension
+    "target_tests":  "0CF9CB4A02877B3C07BE5AD8",  # ReplAITests
 }
 
 I = {k: uid() for k in [
@@ -33,22 +34,30 @@ I = {k: uid() for k in [
     "services_group", "features_group", "home_group", "analysis_group",
     "paywall_group", "ext_group", "action_group", "config_group",
     # Targets (overridden below with stable values)
-    "target_app", "target_ext", "target_action",
+    "target_app", "target_ext", "target_action", "target_tests",
     # Products
-    "product_app", "product_ext", "product_action",
+    "product_app", "product_ext", "product_action", "product_tests",
     # Config lists
-    "proj_cfglist", "app_cfglist", "ext_cfglist", "action_cfglist",
+    "proj_cfglist", "app_cfglist", "ext_cfglist", "action_cfglist", "tests_cfglist",
     # Build configurations
     "proj_debug",   "proj_release",
     "app_debug",    "app_release",
     "ext_debug",    "ext_release",
     "action_debug", "action_release",
+    "tests_debug",  "tests_release",
     # Build phases – app
     "app_sources", "app_frameworks", "app_resources", "app_copy_ext",
     # Build phases – share extension
     "ext_sources", "ext_frameworks", "ext_resources",
     # Build phases – action extension
     "action_sources", "action_frameworks", "action_resources",
+    # Build phases – unit tests
+    "tests_sources", "tests_frameworks", "tests_resources",
+    # Unit-test dependency on the host app
+    "tests_dep", "tests_proxy", "tests_group",
+    # Privacy manifests (one per shipping target)
+    "priv_app_ref", "priv_ext_ref", "priv_action_ref",
+    "priv_app_bf",  "priv_ext_bf",  "priv_action_bf",
     # Share extension embed + dependency
     "ext_embed_bf", "ext_dep", "ext_proxy",
     # Action extension embed + dependency
@@ -132,6 +141,10 @@ for (path, in_app, in_ext, in_action) in SOURCES:
     if in_action: f["action_bf"] = uid()
     files.append(f)
 
+# Unit-test sources: every ReplAITests/*.swift (host app = ReplAI).
+test_files = [{"path": f"ReplAITests/{p.name}", "name": p.name, "ref": uid(), "bf": uid()}
+              for p in sorted((BASE / "ReplAITests").glob("*.swift"))]
+
 # ── Render helpers ─────────────────────────────────────────────────────────────
 def q(s):
     """Quote a string if it contains spaces or special chars.
@@ -197,6 +210,14 @@ def build_file_entries():
     # StoreKit config in resources
     out.append(f'\t\t{I["storekit_resources_bf"]} /* StoreKit.storekit in Resources */ = '
                f'{{isa = PBXBuildFile; fileRef = {I["storekit_ref"]} /* StoreKit.storekit */; }};\n')
+    # Unit-test sources
+    for t in test_files:
+        out.append(f'\t\t{t["bf"]} /* {t["name"]} in Sources */ = '
+                   f'{{isa = PBXBuildFile; fileRef = {t["ref"]} /* {t["name"]} */; }};\n')
+    # Privacy manifests in resources
+    for k in ("app", "ext", "action"):
+        out.append(f'\t\t{I["priv_"+k+"_bf"]} /* PrivacyInfo.xcprivacy in Resources */ = '
+                   f'{{isa = PBXBuildFile; fileRef = {I["priv_"+k+"_ref"]} /* PrivacyInfo.xcprivacy */; }};\n')
     # Localizable.xcstrings in resources (app + both extensions)
     out.append(f'\t\t{I["xcstrings_app_bf"]} /* Localizable.xcstrings in Resources */ = '
                f'{{isa = PBXBuildFile; fileRef = {I["xcstrings_ref"]} /* Localizable.xcstrings */; }};\n')
@@ -218,6 +239,7 @@ def proxy_entries():
     return [
         proxy(I["ext_proxy"],    I["target_ext"],    "ReplAIShareExtension"),
         proxy(I["action_proxy"], I["target_action"], "ReplAIActionExtension"),
+        proxy(I["tests_proxy"],  I["target_app"],    "ReplAI"),
     ]
 
 # ── PBXCopyFilesBuildPhase ────────────────────────────────────────────────────
@@ -241,6 +263,18 @@ def file_ref_entries():
         out.append(f'\t\t{f["ref"]} /* {f["name"]} */ = '
                    f'{{isa = PBXFileReference; lastKnownFileType = sourcecode.swift; '
                    f'path = {q(f["name"])}; sourceTree = "<group>"; }};\n')
+
+    for t in test_files:
+        out.append(f'\t\t{t["ref"]} /* {t["name"]} */ = '
+                   f'{{isa = PBXFileReference; lastKnownFileType = sourcecode.swift; '
+                   f'path = {q(t["name"])}; sourceTree = "<group>"; }};\n')
+    for k in ("app", "ext", "action"):
+        out.append(f'\t\t{I["priv_"+k+"_ref"]} /* PrivacyInfo.xcprivacy */ = '
+                   f'{{isa = PBXFileReference; lastKnownFileType = text.xml; '
+                   f'path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; }};\n')
+    out.append(f'\t\t{I["product_tests"]} /* ReplAITests.xctest */ = '
+               f'{{isa = PBXFileReference; explicitFileType = wrapper.cfbundle; '
+               f'includeInIndex = 0; path = ReplAITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; }};\n')
 
     # Products
     out.append(f'\t\t{I["product_app"]} /* ReplAI.app */ = '
@@ -304,6 +338,7 @@ def frameworks_entries():
         phase(I["app_frameworks"],    "Frameworks"),
         phase(I["ext_frameworks"],    "Frameworks"),
         phase(I["action_frameworks"], "Frameworks"),
+        phase(I["tests_frameworks"],  "Frameworks"),
     ]
 
 # ── PBXGroup ──────────────────────────────────────────────────────────────────
@@ -334,7 +369,7 @@ def group_entries():
         return [(f["ref"], f["name"]) for f in files_by_folder.get(folder, [])]
 
     out.append(group(I["app_group"], "App",
-                     srcs("ReplAI/App") + [(I["app_info_ref"], "Info.plist")],
+                     srcs("ReplAI/App") + [(I["app_info_ref"], "Info.plist"), (I["priv_app_ref"], "PrivacyInfo.xcprivacy")],
                      path="App"))
     out.append(group(I["design_group"], "Design",
                      srcs("ReplAI/Design"), path="Design"))
@@ -372,13 +407,18 @@ def group_entries():
 
     # Share Extension group
     out.append(group(I["ext_group"], "ReplAIShareExtension",
-                     srcs("ReplAIShareExtension") + [(I["ext_info_ref"], "Info.plist")],
+                     srcs("ReplAIShareExtension") + [(I["ext_info_ref"], "Info.plist"), (I["priv_ext_ref"], "PrivacyInfo.xcprivacy")],
                      path="ReplAIShareExtension"))
 
     # Action Extension group
     out.append(group(I["action_group"], "ReplAIActionExtension",
-                     srcs("ReplAIActionExtension") + [(I["action_info_ref"], "Info.plist")],
+                     srcs("ReplAIActionExtension") + [(I["action_info_ref"], "Info.plist"), (I["priv_action_ref"], "PrivacyInfo.xcprivacy")],
                      path="ReplAIActionExtension"))
+
+    # Unit tests group
+    out.append(group(I["tests_group"], "ReplAITests",
+                     [(t["ref"], t["name"]) for t in test_files],
+                     path="ReplAITests"))
 
     # Configuration group (all three entitlements + StoreKit)
     out.append(group(I["config_group"], "Configuration", [
@@ -393,6 +433,7 @@ def group_entries():
         (I["product_app"],    "ReplAI.app"),
         (I["product_ext"],    "ReplAIShareExtension.appex"),
         (I["product_action"], "ReplAIActionExtension.appex"),
+        (I["product_tests"],  "ReplAITests.xctest"),
     ]))
 
     # Root / main group
@@ -400,6 +441,7 @@ def group_entries():
         (I["replai_group"],   "ReplAI"),
         (I["ext_group"],      "ReplAIShareExtension"),
         (I["action_group"],   "ReplAIActionExtension"),
+        (I["tests_group"],    "ReplAITests"),
         (I["config_group"],   "Configuration"),
         (I["products_group"], "Products"),
     ]))
@@ -465,9 +507,33 @@ def native_target_entries():
             f"\t\t\tproductType = \"com.apple.product-type.app-extension\";\n")
     out.append(obj(I["target_action"], "ReplAIActionExtension", body))
 
+    # Unit-test target (hosted by the ReplAI app)
+    body = (f"\n\t\t\tisa = PBXNativeTarget;\n"
+            f"\t\t\tbuildConfigurationList = {I['tests_cfglist']} "
+            f"/* Build configuration list for PBXNativeTarget \"ReplAITests\" */;\n"
+            f"\t\t\tbuildPhases = (\n"
+            f"\t\t\t\t{I['tests_sources']} /* Sources */,\n"
+            f"\t\t\t\t{I['tests_frameworks']} /* Frameworks */,\n"
+            f"\t\t\t\t{I['tests_resources']} /* Resources */,\n"
+            f"\t\t\t);\n"
+            f"\t\t\tbuildRules = (\n\t\t\t);\n"
+            f"\t\t\tdependencies = (\n"
+            f"\t\t\t\t{I['tests_dep']} /* PBXTargetDependency */,\n"
+            f"\t\t\t);\n"
+            f"\t\t\tname = ReplAITests;\n"
+            f"\t\t\tproductName = ReplAITests;\n"
+            f"\t\t\tproductReference = {I['product_tests']} /* ReplAITests.xctest */;\n"
+            f"\t\t\tproductType = \"com.apple.product-type.bundle.unit-test\";\n")
+    out.append(obj(I["target_tests"], "ReplAITests", body))
+
     return out
 
 # ── PBXProject ────────────────────────────────────────────────────────────────
+KNOWN_REGIONS = ["en", "Base", "de", "es", "fr", "it", "pt",
+                 "ar", "ca", "cs", "da", "el", "fi", "he", "hi", "hr", "hu", "id", "ja", "ko", "ms",
+                 "nl", "nb", "pl", "pt-PT", "ro", "sk", "sv", "th", "tr", "uk", "vi", "zh-Hans", "zh-Hant"]
+KNOWN_REGIONS_LINES = "".join(f"\t\t\t\t{q(r)},\n" for r in KNOWN_REGIONS)
+
 def project_entry():
     body = (f"\n\t\t\tisa = PBXProject;\n"
             f"\t\t\tattributes = {{\n"
@@ -484,6 +550,10 @@ def project_entry():
             f"\t\t\t\t\t{I['target_action']} = {{\n"
             f"\t\t\t\t\t\tCreatedOnToolsVersion = 16.3;\n"
             f"\t\t\t\t\t}};\n"
+            f"\t\t\t\t\t{I['target_tests']} = {{\n"
+            f"\t\t\t\t\t\tCreatedOnToolsVersion = 16.3;\n"
+            f"\t\t\t\t\t\tTestTargetID = {I['target_app']};\n"
+            f"\t\t\t\t\t}};\n"
             f"\t\t\t\t}};\n"
             f"\t\t\t}};\n"
             f"\t\t\tbuildConfigurationList = {I['proj_cfglist']} "
@@ -491,7 +561,7 @@ def project_entry():
             f"\t\t\tcompatibilityVersion = \"Xcode 14.0\";\n"
             f"\t\t\tdevelopmentRegion = en;\n"
             f"\t\t\thasScannedForEncodings = 0;\n"
-            f"\t\t\tknownRegions = (\n\t\t\t\ten,\n\t\t\t\tBase,\n\t\t\t\tde,\n\t\t\t\tes,\n\t\t\t\tfr,\n\t\t\t\tit,\n\t\t\t\tpt,\n\t\t\t);\n"
+            f"\t\t\tknownRegions = (\n{KNOWN_REGIONS_LINES}\t\t\t);\n"
             f"\t\t\tmainGroup = {I['main_group']};\n"
             f"\t\t\tproductRefGroup = {I['products_group']} /* Products */;\n"
             f"\t\t\tprojectDirPath = \"\";\n"
@@ -500,6 +570,7 @@ def project_entry():
             f"\t\t\t\t{I['target_app']} /* {PROJ} */,\n"
             f"\t\t\t\t{I['target_ext']} /* ReplAIShareExtension */,\n"
             f"\t\t\t\t{I['target_action']} /* ReplAIActionExtension */,\n"
+            f"\t\t\t\t{I['target_tests']} /* ReplAITests */,\n"
             f"\t\t\t);\n")
     return [obj(I["project"], "Project object", body)]
 
@@ -516,10 +587,13 @@ def resources_entries():
     xcstrings_app_line   = f"\t\t\t\t{I['xcstrings_app_bf']} /* Localizable.xcstrings in Resources */,\n"
     xcstrings_ext_line   = f"\t\t\t\t{I['xcstrings_ext_bf']} /* Localizable.xcstrings in Resources */,\n"
     xcstrings_action_line= f"\t\t\t\t{I['xcstrings_action_bf']} /* Localizable.xcstrings in Resources */,\n"
+    def priv_line(k):
+        return f"\t\t\t\t{I['priv_'+k+'_bf']} /* PrivacyInfo.xcprivacy in Resources */,\n"
     return [
-        phase(I["app_resources"],    "Resources", assets_line + storekit_line + xcstrings_app_line),
-        phase(I["ext_resources"],    "Resources", xcstrings_ext_line),
-        phase(I["action_resources"], "Resources", xcstrings_action_line),
+        phase(I["app_resources"],    "Resources", assets_line + storekit_line + xcstrings_app_line + priv_line("app")),
+        phase(I["ext_resources"],    "Resources", xcstrings_ext_line + priv_line("ext")),
+        phase(I["action_resources"], "Resources", xcstrings_action_line + priv_line("action")),
+        phase(I["tests_resources"],  "Resources"),
     ]
 
 # ── PBXSourcesBuildPhase ──────────────────────────────────────────────────────
@@ -537,6 +611,10 @@ def sources_entries():
         for f in files if f["in_action"]
     )
 
+    test_lines = "".join(
+        f"\t\t\t\t{t['bf']} /* {t['name']} in Sources */,\n" for t in test_files
+    )
+
     def phase(uid_val, comment, file_lines):
         body = (f"\n\t\t\tisa = PBXSourcesBuildPhase;\n"
                 f"\t\t\tbuildActionMask = 2147483647;\n"
@@ -548,6 +626,7 @@ def sources_entries():
         phase(I["app_sources"],    "Sources", app_lines),
         phase(I["ext_sources"],    "Sources", ext_lines),
         phase(I["action_sources"], "Sources", action_lines),
+        phase(I["tests_sources"],  "Sources", test_lines),
     ]
 
 # ── PBXTargetDependency ───────────────────────────────────────────────────────
@@ -560,6 +639,7 @@ def target_dep_entries():
     return [
         dep(I["ext_dep"],    I["target_ext"],    "ReplAIShareExtension", I["ext_proxy"]),
         dep(I["action_dep"], I["target_action"], "ReplAIActionExtension", I["action_proxy"]),
+        dep(I["tests_dep"],  I["target_app"],    "ReplAI",                I["tests_proxy"]),
     ]
 
 # ── XCBuildConfiguration ──────────────────────────────────────────────────────
@@ -633,13 +713,13 @@ APP_COMMON = {
     "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
     "CODE_SIGN_ENTITLEMENTS": "Configuration/ReplAI.entitlements",
     "CODE_SIGN_STYLE": "Automatic",
-    "CURRENT_PROJECT_VERSION": "1",
+    "CURRENT_PROJECT_VERSION": "5",
     "DEVELOPMENT_TEAM": "RS8JSBN29A",
     "GENERATE_INFOPLIST_FILE": "NO",
     "INFOPLIST_FILE": "ReplAI/App/Info.plist",
     "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
     "LD_RUNPATH_SEARCH_PATHS": "(\"$(inherited)\", \"@executable_path/Frameworks\")",
-    "MARKETING_VERSION": "1.0",
+    "MARKETING_VERSION": "1.0.1",
     "PRODUCT_BUNDLE_IDENTIFIER": "com.huseyinataseven.replai",
     "PRODUCT_NAME": "$(TARGET_NAME)",
     "SWIFT_EMIT_LOC_STRINGS": "YES",
@@ -651,13 +731,13 @@ APP_COMMON = {
 EXT_COMMON = {
     "CODE_SIGN_ENTITLEMENTS": "Configuration/ReplAIShareExtension.entitlements",
     "CODE_SIGN_STYLE": "Automatic",
-    "CURRENT_PROJECT_VERSION": "1",
+    "CURRENT_PROJECT_VERSION": "5",
     "DEVELOPMENT_TEAM": "RS8JSBN29A",
     "GENERATE_INFOPLIST_FILE": "NO",
     "INFOPLIST_FILE": "ReplAIShareExtension/Info.plist",
     "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
     "LD_RUNPATH_SEARCH_PATHS": "(\"$(inherited)\", \"@executable_path/../../Frameworks\")",
-    "MARKETING_VERSION": "1.0",
+    "MARKETING_VERSION": "1.0.1",
     "PRODUCT_BUNDLE_IDENTIFIER": "com.huseyinataseven.replai.shareextension",
     "PRODUCT_NAME": "$(TARGET_NAME)",
     "SKIP_INSTALL": "YES",
@@ -670,13 +750,13 @@ EXT_COMMON = {
 ACTION_COMMON = {
     "CODE_SIGN_ENTITLEMENTS": "Configuration/ReplAIActionExtension.entitlements",
     "CODE_SIGN_STYLE": "Automatic",
-    "CURRENT_PROJECT_VERSION": "1",
+    "CURRENT_PROJECT_VERSION": "5",
     "DEVELOPMENT_TEAM": "RS8JSBN29A",
     "GENERATE_INFOPLIST_FILE": "NO",
     "INFOPLIST_FILE": "ReplAIActionExtension/Info.plist",
     "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
     "LD_RUNPATH_SEARCH_PATHS": "(\"$(inherited)\", \"@executable_path/../../Frameworks\")",
-    "MARKETING_VERSION": "1.0",
+    "MARKETING_VERSION": "1.0.1",
     "PRODUCT_BUNDLE_IDENTIFIER": "com.huseyinataseven.replai.actionextension",
     "PRODUCT_NAME": "$(TARGET_NAME)",
     "SKIP_INSTALL": "YES",
@@ -684,6 +764,23 @@ ACTION_COMMON = {
     "SWIFT_STRICT_CONCURRENCY": "complete",
     "SWIFT_VERSION": "6.0",
     "TARGETED_DEVICE_FAMILY": "1",
+}
+
+TESTS_COMMON = {
+    "BUNDLE_LOADER": "$(TEST_HOST)",
+    "CODE_SIGN_STYLE": "Automatic",
+    "CURRENT_PROJECT_VERSION": "5",
+    "DEVELOPMENT_TEAM": "RS8JSBN29A",
+    "GENERATE_INFOPLIST_FILE": "YES",
+    "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+    "MARKETING_VERSION": "1.0.1",
+    "PRODUCT_BUNDLE_IDENTIFIER": "com.huseyinataseven.replai.tests",
+    "PRODUCT_NAME": "$(TARGET_NAME)",
+    "SWIFT_EMIT_LOC_STRINGS": "NO",
+    "SWIFT_STRICT_CONCURRENCY": "complete",
+    "SWIFT_VERSION": "6.0",
+    "TARGETED_DEVICE_FAMILY": "1",
+    "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/ReplAI.app/ReplAI",
 }
 
 def build_config(uid_val, name, settings):
@@ -714,6 +811,8 @@ def build_config_entries():
     action_release = {**PROJ_RELEASE_SETTINGS, **ACTION_COMMON}
     out.append(build_config(I["action_debug"],  "Debug",   action_debug))
     out.append(build_config(I["action_release"],"Release", action_release))
+    out.append(build_config(I["tests_debug"],   "Debug",   {**PROJ_DEBUG_SETTINGS,   **TESTS_COMMON}))
+    out.append(build_config(I["tests_release"], "Release", {**PROJ_RELEASE_SETTINGS, **TESTS_COMMON}))
     return out
 
 # ── XCConfigurationList ───────────────────────────────────────────────────────
@@ -737,6 +836,8 @@ def config_list_entries():
                     I["ext_debug"],    I["ext_release"]),
         config_list(I["action_cfglist"], 'Build configuration list for PBXNativeTarget "ReplAIActionExtension"',
                     I["action_debug"], I["action_release"]),
+        config_list(I["tests_cfglist"],  'Build configuration list for PBXNativeTarget "ReplAITests"',
+                    I["tests_debug"],  I["tests_release"]),
     ]
 
 # ── Assemble ───────────────────────────────────────────────────────────────────
@@ -791,7 +892,7 @@ if __name__ == "__main__":
     # Version resolution priority (highest → lowest):
     #   1. Explicit CLI flags  --version / --build-number
     #   2. Environment variables MARKETING_VERSION / APP_BUILD_NUMBER
-    #   3. Hardcoded fallbacks in APP_COMMON (1.0 / 1)
+    #   3. Hardcoded fallbacks in APP_COMMON (1.0.1 / 5)
     #
     # CI usage (no source-file edits needed):
     #   MARKETING_VERSION=1.2 APP_BUILD_NUMBER=7 python3 generate_xcodeproj.py
@@ -819,7 +920,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
 
     # Propagate to all three target dicts before build_config_entries() runs.
-    for _d in (APP_COMMON, EXT_COMMON, ACTION_COMMON):
+    for _d in (APP_COMMON, EXT_COMMON, ACTION_COMMON, TESTS_COMMON):
         _d["MARKETING_VERSION"]       = args.version
         _d["CURRENT_PROJECT_VERSION"] = args.build_number
 

@@ -31,6 +31,8 @@
 			</array>
 		</dict>
 	</array>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>ReplAI reads your screenshots to coach your reply. Your photos never leave your device.</string>
 	<key>UILaunchScreen</key>

@@ -15,11 +15,15 @@ final class SubscriptionManager {
     // MARK: - Observed state
     private(set) var products: [Product] = []
     private(set) var activeSubscription: Product?
+    /// Derived from Transaction.currentEntitlements only, so it does not depend on products having loaded.
+    private(set) var activeProductIDs: Set<String> = []
+    /// Informational (non-error) message, e.g. a purchase awaiting approval.
+    private(set) var purchaseNotice: String?
     private(set) var isLoadingProducts = false
     private(set) var purchaseError: String?
     private(set) var isRestoring = false
 
-    var isSubscribed: Bool { activeSubscription != nil }
+    var isSubscribed: Bool { !activeProductIDs.isEmpty }
 
     // MARK: - Private
     @ObservationIgnored
@@ -41,6 +45,9 @@ final class SubscriptionManager {
         purchaseError = nil
         defer { isLoadingProducts = false }
 
+        // Entitlements do not depend on product metadata; never skip this on a failed fetch.
+        await refreshEntitlements()
+
         do {
             let fetched = try await Product.products(for: Self.productIDs)
                 .sorted { $0.price < $1.price }
@@ -52,7 +59,7 @@ final class SubscriptionManager {
                 #if DEBUG
                 purchaseError = "No products returned. Run from Xcode with StoreKit config enabled."
                 #else
-                purchaseError = "Plans unavailable. Please try again later."
+                purchaseError = String(localized: "Plans unavailable. Please try again later.")
                 #endif
             } else {
                 products = fetched
@@ -62,13 +69,14 @@ final class SubscriptionManager {
             #if DEBUG
             purchaseError = "Could not load plans: \(error.localizedDescription)"
             #else
-            purchaseError = "Could not load plans. Please check your connection and try again."
+            purchaseError = String(localized: "Could not load plans. Please check your connection and try again.")
             #endif
         }
     }
 
     func purchase(_ product: Product) async {
         purchaseError = nil
+        purchaseNotice = nil
         do {
             let result = try await product.purchase()
             switch result {
@@ -76,7 +84,9 @@ final class SubscriptionManager {
                 let transaction = try checkVerified(verification)
                 await refreshEntitlements()
                 await transaction.finish()
-            case .pending, .userCancelled:
+            case .pending:
+                purchaseNotice = String(localized: "Your purchase is awaiting approval. Premium will unlock once it is approved.")
+            case .userCancelled:
                 break
             @unknown default:
                 break
@@ -85,7 +95,7 @@ final class SubscriptionManager {
             #if DEBUG
             purchaseError = error.localizedDescription
             #else
-            purchaseError = "Purchase couldn't be completed. Please try again."
+            purchaseError = String(localized: "Purchase couldn't be completed. Please try again.")
             #endif
         }
     }
@@ -107,8 +117,8 @@ final class SubscriptionManager {
         do {
             try await AppStore.sync()
             await refreshEntitlements()
-            if activeSubscription == nil {
-                purchaseError = "No active subscription found for this Apple ID."
+            if !isSubscribed {
+                purchaseError = String(localized: "No active subscription found for this Apple ID.")
             }
         } catch StoreKitError.userCancelled {
             // User dismissed the Apple ID sign-in sheet — not a real error; stay silent.
@@ -116,7 +126,7 @@ final class SubscriptionManager {
             #if DEBUG
             purchaseError = error.localizedDescription
             #else
-            purchaseError = "Restore couldn't be completed. Please try again."
+            purchaseError = String(localized: "Restore couldn't be completed. Please try again.")
             #endif
         }
     }
@@ -130,15 +140,13 @@ final class SubscriptionManager {
                   transaction.productType == .autoRenewable,
                   transaction.revocationDate == nil else { continue }
 
-            if let expirationDate = transaction.expirationDate,
-               expirationDate < Date.now {
-                continue
-            }
-
+            // No expiration-date check: currentEntitlements already drops expired subscriptions
+            // but keeps ones in Billing Grace Period, whose expirationDate is in the past.
             validProductIDs.insert(transaction.productID)
         }
 
         // Prefer the highest-tier (most expensive) active subscription in case of overlap.
+        activeProductIDs = validProductIDs
         activeSubscription = products
             .filter { validProductIDs.contains($0.id) }
             .max(by: { $0.price < $1.price })
@@ -146,7 +154,7 @@ final class SubscriptionManager {
         // Cache the result in the App Group so the Action Extension can read it
         // without running StoreKit (which is unavailable in extension processes).
         UserDefaults(suiteName: AppDesign.appGroupID)?
-            .set(activeSubscription != nil, forKey: AppDesign.isSubscribedKey)
+            .set(!validProductIDs.isEmpty, forKey: AppDesign.isSubscribedKey)
     }
 
     private func startTransactionListener() -> Task<Void, Error> {
@@ -169,6 +177,6 @@ final class SubscriptionManager {
 
     enum PurchaseError: LocalizedError {
         case verificationFailed
-        var errorDescription: String? { "Purchase verification failed. Please try again." }
+        var errorDescription: String? { String(localized: "Purchase verification failed. Please try again.") }
     }
 }
