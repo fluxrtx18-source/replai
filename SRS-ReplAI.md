@@ -239,7 +239,10 @@ Kod (`ReplAI/`, iki eklenti):
 ASC 1.0.1 taslağı (gönderim yok):
 - What's New 35 dilde yazıldı, geri okumada fark yok. "35 dil" yerine "33 dil" (en + 32).
 - Ekran görüntüleri: gerçek simülatör yakalaması + deterministik birleştirme (`screenshots/pre-submission/v1.0.1/`). **Durum: pre-submission, ertelendi (Hüseyin 2026-12-08).** Taslakta duruyorlar; App Review gönderiminden önce 1.0.1 ile çıkıp çıkmayacakları ayrıca kararlaştırılacak. IPHONE_67 (1320×2868): en-US, de-DE, es-ES, es-MX, fr-FR, fr-CA, it, pt-BR; en-US IPHONE_65 yeni görsellerle değiştirildi. Eski AI kompozitleri yalnız 1.0.1 taslağından silindi (1.0 canlı sürümde duruyor). en-US iPad seti eski tasarımda kaldı; uygulama yalnız iPhone (`TARGETED_DEVICE_FAMILY 1`).
-- Build: 1.0.1 (5) henüz yüklenmedi.
+- Build: 1.0.1 (5) arşivlendi (Release, `generic/platform=iOS`) ve Hüseyin onayıyla 2026-12-08'de yüklendi. ASC build `0c8da79c-aba8-455b-ab82-53fe948b2c23`, VALID, şifreleme exempt. Arşiv kontrolü: iki eklentide de 1.0.1 (5) ve PrivacyInfo var, `ITSAppUsesNonExemptEncryption` false, ikon yeni ikonla eşleşiyor, DEBUG fikstür metinleri Release ikilisinde yok (0 eşleşme), yeni alt başlık katalogda. Hüseyin onayıyla 1.0.1 sürümüne bağlandı (geri okundu: build 5, VALID, PREPARE_FOR_SUBMISSION). SDK iOS 27.2 (Xcode 27.2), minimum iOS 26.0. App Review gönderimi yapılmadı.
+- `asc validate` (1.0.1): 0 hata, 0 engel, 7 uyarı, 3 bilgi.
+  - Uyarılar: 3 abonelikte tanıtım görseli yok (D46b); el anahtar kelimeleri uygulama adını tekrarlıyor; "ReplAI Product Page" özel ürün sayfasının "smart", "scripts", "bot" anahtar kelimeleri en-US sürüm anahtar kelimelerinde yok.
+  - Bilgi: yayın türü MANUAL (D47); App Privacy yayın durumu API'den doğrulanamıyor, gönderim öncesi ASC'de elle bakılmalı; SDK API'de görünmüyor ama arşivde 27.2.
 
 İkon seçenekleri (`design/icon/`): A2 kuyruğu sağda (giden yanıt) bakır balon + kalp, A kuyruğu solda, B serif "R" + bakır çizgi, C iki balon. Claude: A2 (60 pt'de en okunaklı, kalp eski ikonla bağı korur). Gemini: A, kuyruğu sağa çevirerek (A2 bu öneriden doğdu).
 
