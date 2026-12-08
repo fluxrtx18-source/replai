@@ -713,7 +713,7 @@ APP_COMMON = {
     "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
     "CODE_SIGN_ENTITLEMENTS": "Configuration/ReplAI.entitlements",
     "CODE_SIGN_STYLE": "Automatic",
-    "CURRENT_PROJECT_VERSION": "5",
+    "CURRENT_PROJECT_VERSION": "6",
     "DEVELOPMENT_TEAM": "RS8JSBN29A",
     "GENERATE_INFOPLIST_FILE": "NO",
     "INFOPLIST_FILE": "ReplAI/App/Info.plist",
@@ -731,7 +731,7 @@ APP_COMMON = {
 EXT_COMMON = {
     "CODE_SIGN_ENTITLEMENTS": "Configuration/ReplAIShareExtension.entitlements",
     "CODE_SIGN_STYLE": "Automatic",
-    "CURRENT_PROJECT_VERSION": "5",
+    "CURRENT_PROJECT_VERSION": "6",
     "DEVELOPMENT_TEAM": "RS8JSBN29A",
     "GENERATE_INFOPLIST_FILE": "NO",
     "INFOPLIST_FILE": "ReplAIShareExtension/Info.plist",
@@ -750,7 +750,7 @@ EXT_COMMON = {
 ACTION_COMMON = {
     "CODE_SIGN_ENTITLEMENTS": "Configuration/ReplAIActionExtension.entitlements",
     "CODE_SIGN_STYLE": "Automatic",
-    "CURRENT_PROJECT_VERSION": "5",
+    "CURRENT_PROJECT_VERSION": "6",
     "DEVELOPMENT_TEAM": "RS8JSBN29A",
     "GENERATE_INFOPLIST_FILE": "NO",
     "INFOPLIST_FILE": "ReplAIActionExtension/Info.plist",
@@ -769,7 +769,7 @@ ACTION_COMMON = {
 TESTS_COMMON = {
     "BUNDLE_LOADER": "$(TEST_HOST)",
     "CODE_SIGN_STYLE": "Automatic",
-    "CURRENT_PROJECT_VERSION": "5",
+    "CURRENT_PROJECT_VERSION": "6",
     "DEVELOPMENT_TEAM": "RS8JSBN29A",
     "GENERATE_INFOPLIST_FILE": "YES",
     "IPHONEOS_DEPLOYMENT_TARGET": "26.0",

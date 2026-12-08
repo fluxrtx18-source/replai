@@ -46,3 +46,6 @@ Simulator Screenshot*.png
 # review contact details and backups of removed legal texts
 metadata/review/review-information.json
 metadata/asc-backup/
+
+# asc CLI build artifacts (archives, IPAs)
+.asc/
