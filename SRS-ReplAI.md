@@ -249,6 +249,13 @@ ASC 1.0.1 taslağı (gönderim yok):
   - Seçim iki bağımsız öneri ajanı ve bir hakemle yapıldı. Gemini (agy) ajan modunda komut izni alamadı; karşı incelemeyi ajan kendisi yaptı ve onayladı. Plan 2 güncelleme gösterdi, uygulandı, geri okundu.
   - `asc validate` yeniden: 0 hata, 0 engel, 3 uyarı (yalnız abonelik tanıtım görselleri, D46b), 3 bilgi.
 - Not: Özel ürün sayfasının derin bağlantısı (`deepLink`) hâlâ `https://replai.forvibe.app`. forvibe linkleri başka her yerden kaldırılmıştı. Değiştirilmesi için yeni bir sayfa sürümü ve inceleme gerekir; karar bekliyor.
+- Yeni mağaza görselleri (Hüseyin onayı, 2026-12-08: "Görseller güzel, kullanabilirsin"):
+  - `/app-store-screenshots` editörüyle, repo dışında `~/Desktop/replai-store-screenshots/` (çıktı `exports/`). Tema uygulamanın 4C token'larından ("ReplAI 4C", Baskerville, bakır vurgu). 5 slayt: hero sonuçlar, açık zeminde tonlar, iki cihazlı akış, gizlilik, ton duvarı.
+  - Çekimler güncel build'le birebir (fark 0.0). 6 dilde metin (en, de, es, fr, it, pt): her dilde bir yazar ve bir bağımsız ana dil denetçisi; ton adları uygulamadakiyle aynı. 220 px küçük resim testi geçti.
+  - ASC 1.0.1 taslağı: IPHONE_67 (1320×2868) 8 dilde (en-US, de-DE, es-ES, es-MX, fr-FR, fr-CA, it, pt-BR) ve en-US IPHONE_65 (1284×2778): her sette 3 eski "pre-submission" görsel silindi, 5 yeni yüklendi. Geri okuma: 9 sette sıra ve MD5 yerel dosyalarla aynı, hepsi COMPLETE. Canlı 1.0'a dokunulmadı.
+  - iPad: uygulama yalnız iPhone (proje `TARGETED_DEVICE_FAMILY = 1`, yüklenen arşivde `UIDeviceFamily = [1]`). Hüseyin kararı: iPad görseli yok. en-US'teki eski tasarımlı 4 iPad görseli `metadata/asc-backup/ipad-1.0.1-2026-12-08/` altına yedeklenip (gitignore'da) yalnız 1.0.1 taslağından silindi; boş kalan set validate'te engel olduğu için set de silindi.
+  - `asc validate` sonrası: 0 hata, 0 engel, 3 uyarı (abonelik görselleri, D46b), 4 bilgi (iPad seti yok bilgisi dahil).
+  - `screenshots/pre-submission/v1.0.1/` eski kompozitler; artık ASC'de değiller.
 
 İkon seçenekleri (`design/icon/`): A2 kuyruğu sağda (giden yanıt) bakır balon + kalp, A kuyruğu solda, B serif "R" + bakır çizgi, C iki balon. Claude: A2 (60 pt'de en okunaklı, kalp eski ikonla bağı korur). Gemini: A, kuyruğu sağa çevirerek (A2 bu öneriden doğdu).
 
