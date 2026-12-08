@@ -81,7 +81,7 @@
 
   <div class="container">
     <h1>Privacy Policy</h1>
-    <p class="effective">Effective date: April 5, 2026 &nbsp;·&nbsp; Last updated: April 5, 2026</p>
+    <p class="effective">Effective date: April 5, 2026 &nbsp;·&nbsp; Last updated: December 8, 2026</p>
 
     <div class="highlight">
       <p><strong>Short version:</strong> ReplAI processes everything on your device. Your conversations, screenshots, and replies never leave your iPhone. We do not collect, store, or transmit your personal data to any external server.</p>
@@ -94,10 +94,10 @@
     <p>ReplAI is an on-device application. All analysis is performed locally on your iPhone using Apple's built-in frameworks. The table below describes each data type and its scope:</p>
 
     <ul>
-      <li><strong>Conversation screenshots:</strong> Selected from your Photos library or shared via the Share Sheet extension. Processed in-memory on your device only. Never uploaded, stored, or transmitted.</li>
+      <li><strong>Conversation screenshots:</strong> Selected from your Photos library or shared via the Share Sheet extension. Processed on your device only. Never uploaded or transmitted. If you use the Share Sheet, the screenshot is written temporarily, with iOS file protection, to the App Group container on your device (see below).</li>
       <li><strong>Extracted conversation text:</strong> Produced by Apple's Vision framework (on-device OCR). Passed to the on-device AI model only. Never leaves your device.</li>
-      <li><strong>AI-generated replies:</strong> Produced by Apple's Foundation Models (on-device language model). Displayed in the app and optionally copied to your clipboard. Never transmitted.</li>
-      <li><strong>Usage counter:</strong> A local count of how many analyses you have run. Stored in <code>UserDefaults</code> on your device. Never transmitted.</li>
+      <li><strong>AI-generated replies:</strong> Produced by Apple's Foundation Models (on-device language model). Displayed in the app and optionally copied to your clipboard. Copied replies expire from the clipboard after 2 minutes. Never transmitted.</li>
+      <li><strong>Usage counter:</strong> A local weekly count of analyses (free plan) and the week start date. Stored in an App Group <code>UserDefaults</code> container on your device. Never transmitted.</li>
       <li><strong>Subscription status:</strong> Managed entirely by Apple's StoreKit framework. Apple is the payment processor; we never see your payment information. Subscription status is cached locally in an App Group container shared between the main app and extensions.</li>
     </ul>
 
@@ -114,7 +114,7 @@
     <p>The only third-party service integrated into ReplAI is <strong>Apple's App Store and StoreKit</strong> for subscription management. When you purchase a subscription, your payment is processed by Apple under <a href="https://www.apple.com/legal/privacy/" target="_blank" rel="noopener">Apple's Privacy Policy</a>. We receive only a token confirming your subscription status — no payment details.</p>
 
     <h2>5. App Group Shared Container</h2>
-    <p>The app uses an iOS App Group container to allow the Share Extension and Action Extension to communicate with the main app. This container holds a temporary screenshot file and a one-time security nonce. Both are deleted immediately after the analysis begins. This data never leaves your device.</p>
+    <p>The app uses an iOS App Group container to allow the Share Extension and Action Extension to communicate with the main app. The Share Extension writes a temporary screenshot file and a one-time security nonce; the Action Extension only reads your subscription status from the same container. The file is deleted as soon as ReplAI opens and reads it (or discarded if older than 2 minutes), and is protected with iOS file protection. This data never leaves your device.</p>
 
     <h2>6. Your Rights</h2>
     <p>Because we do not collect or store any personal data on external servers, most data subject rights (access, deletion, portability) are exercised directly on your device:</p>
@@ -143,6 +143,7 @@
     <footer>
       <p>
         &copy; 2026 Huseyin Ataseven &nbsp;·&nbsp;
+        <a href="support.html">Support</a> &nbsp;·&nbsp;
         <a href="privacy.html">Privacy Policy</a> &nbsp;·&nbsp;
         <a href="terms.html">Terms of Service</a>
       </p>
