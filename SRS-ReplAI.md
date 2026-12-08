@@ -243,6 +243,12 @@ ASC 1.0.1 taslağı (gönderim yok):
 - `asc validate` (1.0.1): 0 hata, 0 engel, 7 uyarı, 3 bilgi.
   - Uyarılar: 3 abonelikte tanıtım görseli yok (D46b); el anahtar kelimeleri uygulama adını tekrarlıyor; "ReplAI Product Page" özel ürün sayfasının "smart", "scripts", "bot" anahtar kelimeleri en-US sürüm anahtar kelimelerinde yok.
   - Bilgi: yayın türü MANUAL (D47); App Privacy yayın durumu API'den doğrulanamıyor, gönderim öncesi ASC'de elle bakılmalı; SDK API'de görünmüyor ama arşivde 27.2.
+- Anahtar kelime düzeltmesi (Hüseyin onayı, 2026-12-08), yalnız 1.0.1 taslağında:
+  - el: "AI" uygulama adında zaten geçtiği için çıkarıldı. Boş kalan 49 karakter Yunanca terimlerle dolduruldu: `γνωριμίες,μηνύματα,φλερτ,απαντήσεις,αγάπη,σχέσεις,συμβουλές,ραντεβού,ζευγάρι,συναισθήματα,συνομιλία` (99/100).
+  - en-US: canlı 1.0 değeri geri kondu (`…,smart,love,romance,scripts,bot`, 100/100). Böylece onaylı özel ürün sayfasının 13 anahtar kelimesi sürüm anahtar kelimeleriyle yine birebir aynı; canlı sayfaya dokunulmadı. smart/scripts/bot zayıf terimler. İleride çıkarılacaklarsa sürümden ve özel ürün sayfasından birlikte çıkarılmalı.
+  - Seçim iki bağımsız öneri ajanı ve bir hakemle yapıldı. Gemini (agy) ajan modunda komut izni alamadı; karşı incelemeyi ajan kendisi yaptı ve onayladı. Plan 2 güncelleme gösterdi, uygulandı, geri okundu.
+  - `asc validate` yeniden: 0 hata, 0 engel, 3 uyarı (yalnız abonelik tanıtım görselleri, D46b), 3 bilgi.
+- Not: Özel ürün sayfasının derin bağlantısı (`deepLink`) hâlâ `https://replai.forvibe.app`. forvibe linkleri başka her yerden kaldırılmıştı. Değiştirilmesi için yeni bir sayfa sürümü ve inceleme gerekir; karar bekliyor.
 
 İkon seçenekleri (`design/icon/`): A2 kuyruğu sağda (giden yanıt) bakır balon + kalp, A kuyruğu solda, B serif "R" + bakır çizgi, C iki balon. Claude: A2 (60 pt'de en okunaklı, kalp eski ikonla bağı korur). Gemini: A, kuyruğu sağa çevirerek (A2 bu öneriden doğdu).
 
