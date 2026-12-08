@@ -154,7 +154,7 @@ Açık (Hüseyin karar verecek):
 - ~~K-3: Paywall alt başlığı.~~ → onaylandı 2026-12-08, kodda ve 32 dilde (§15).
 - ~~Kod yeniden tasarımının zamanı.~~ → Hüseyin 2026-12-08: 1.0.1 (§15).
 - ~~Uygulama ikonu.~~ → Hüseyin 2026-12-08: B (serif R + bakır çizgi). Harf New York fontundan değil, özgün vektör çizimden (§15).
-- Mağaza görselleri: pre-submission, ertelendi; gönderim öncesi karar (§15).
+- ~~Mağaza görselleri: pre-submission, ertelendi.~~ → Hüseyin 2026-12-08: yeni 5 slaytlık görseller 8 dilde yüklendi, iPad seti kaldırıldı (§15).
 - ~~D7 (metadata, medium): 'Six reply tones' vaadi free/paid ayrımı olmadan veriliyor.~~ → Hüseyin 2026-12-08: 35 dilde açıklamaya Terms satırından önce bir paragraf eklendi (en: "Free and Premium: Calm replies are always free. A Premium subscription unlocks the other five tones and emotional insight."). Terimler uygulamanın çevirilerinden; bir çevirmen ve bir bağımsız denetçi ajan (13 dilde düzeltme). ASC'ye uygulandı, 35 dil geri okundu, fark yok; validate 0 engel. Görseller değişmedi. Riskli: fi ("ton" kelimesi düşük), he/ar-SA çift yönlü metin görünümü ASC'de bir kez bakılmalı.
 - ~~D10 (asc, medium): Terms/Privacy 13+ diyor, ASC hesaplanan derece 4+.~~ → Hüseyin 2026-12-08: belgeler 4+'ya uydurulur. `docs/terms.html` §3 (asgari yaş yok; reşit olmayanlar veli izniyle, abonelikler Ask to Buy ile) ve `docs/privacy.html` §7 (kimseden kişisel veri toplanmıyor, çocuklar dahil) yeniden yazıldı. ASC derecesine dokunulmadı.
 - D25 (code, low): NSPhotoLibraryUsageDescription yalnız İngilizce. PhotosPicker izin istemediği için metin hiç gösterilmeyebilir: silinsin mi, 32 dile çevrilsin mi?
@@ -175,7 +175,7 @@ Kapandı: D9 (docs push), D18/D21/D22/D26 (§13 yerelleştirme), D40 (EULA silin
 
 ### Bağımsız denetim (Codex, ISTJ) ve doğrulama
 
-- Codex: REJECT, 2 madde. P1 `PlanRowView.savingsPercent` MainActor izolasyonu → `nonisolated static` yapıldı. P2 yeni `String(localized:)` metinlerinin xcstrings çevirisi yok → kilitli (xcstrings başkasının), karar bekliyor (D21/D22 ile aynı iş).
+- Codex: REJECT, 2 madde. P1 `PlanRowView.savingsPercent` MainActor izolasyonu → `nonisolated static` yapıldı. P2 yeni `String(localized:)` metinlerinin xcstrings çevirisi yok → kilitli (xcstrings başkasının), karar bekliyor (D21/D22 ile aynı iş). → Kapandı: D21/D22 §13 yerelleştirmesinde çözüldü.
 - Build: xcodegen kopyası (Swift 6, strict concurrency complete) TEST BUILD SUCCEEDED. ReplAITests: 75/75 geçti (SubscriptionManagerTests hariç).
 - SubscriptionManagerTests: iki restore testinden biri simülatörde `AppStore.sync()` yüzünden bitmiyor; HEAD sürümünde de aynı → önceden var olan durum, bu değişiklikten değil.
 - Simülatör klonları silindi, cihaz kapatıldı.
@@ -219,8 +219,8 @@ Doğrulama:
 
 Açık:
 - Adlandırılmış sürüm "4C System v1" elle kaydedilmeli (plugin API `saveVersionHistoryAsync` desteklemiyor).
-- Kod hâlâ eski mor paleti ve `.rounded` fontları kullanıyor; 4C değerleri kod yeniden tasarımında gelir. Zamanı: 1.0.1 mi 1.1 mi (öneri 1.1).
-- K-3 kod + 32 çeviri. Home adım numarası: Figma mono "01", kod daire içinde rakam.
+- ~~Kod hâlâ eski mor paleti ve `.rounded` fontları kullanıyor.~~ → Hüseyin 2026-12-08: 4C 1.0.1'de kodda (§15).
+- ~~K-3 kod + 32 çeviri. Home adım numarası.~~ → Yapıldı: K-3 kodda ve 32 dilde; Home adımları mono "01" (§15).
 
 ## 15. 4C kodda, 1.0.1 hazırlığı (2026-12-08)
 
@@ -238,7 +238,7 @@ Kod (`ReplAI/`, iki eklenti):
 
 ASC 1.0.1 taslağı (gönderim yok):
 - What's New 35 dilde yazıldı, geri okumada fark yok. "35 dil" yerine "33 dil" (en + 32).
-- Ekran görüntüleri: gerçek simülatör yakalaması + deterministik birleştirme (`screenshots/pre-submission/v1.0.1/`). **Durum: pre-submission, ertelendi (Hüseyin 2026-12-08).** Taslakta duruyorlar; App Review gönderiminden önce 1.0.1 ile çıkıp çıkmayacakları ayrıca kararlaştırılacak. IPHONE_67 (1320×2868): en-US, de-DE, es-ES, es-MX, fr-FR, fr-CA, it, pt-BR; en-US IPHONE_65 yeni görsellerle değiştirildi. Eski AI kompozitleri yalnız 1.0.1 taslağından silindi (1.0 canlı sürümde duruyor). en-US iPad seti eski tasarımda kaldı; uygulama yalnız iPhone (`TARGETED_DEVICE_FAMILY 1`).
+- Ekran görüntüleri: gerçek simülatör yakalaması + deterministik birleştirme (`screenshots/pre-submission/v1.0.1/`). ~~**Durum: pre-submission, ertelendi (Hüseyin 2026-12-08).**~~ → Yerlerini editörle yapılan yeni görseller aldı (aşağıda, "Yeni mağaza görselleri"). Taslakta duruyorlar; App Review gönderiminden önce 1.0.1 ile çıkıp çıkmayacakları ayrıca kararlaştırılacak. IPHONE_67 (1320×2868): en-US, de-DE, es-ES, es-MX, fr-FR, fr-CA, it, pt-BR; en-US IPHONE_65 yeni görsellerle değiştirildi. Eski AI kompozitleri yalnız 1.0.1 taslağından silindi (1.0 canlı sürümde duruyor). en-US iPad seti eski tasarımda kaldı; uygulama yalnız iPhone (`TARGETED_DEVICE_FAMILY 1`).
 - Build: 1.0.1 (5) arşivlendi (Release, `generic/platform=iOS`) ve Hüseyin onayıyla 2026-12-08'de yüklendi. ASC build `0c8da79c-aba8-455b-ab82-53fe948b2c23`, VALID, şifreleme exempt. Arşiv kontrolü: iki eklentide de 1.0.1 (5) ve PrivacyInfo var, `ITSAppUsesNonExemptEncryption` false, ikon yeni ikonla eşleşiyor, DEBUG fikstür metinleri Release ikilisinde yok (0 eşleşme), yeni alt başlık katalogda. Hüseyin onayıyla 1.0.1 sürümüne bağlandı (geri okundu: build 5, VALID, PREPARE_FOR_SUBMISSION). SDK iOS 27.2 (Xcode 27.2), minimum iOS 26.0. App Review gönderimi yapılmadı.
 - `asc validate` (1.0.1): 0 hata, 0 engel, 7 uyarı, 3 bilgi.
   - Uyarılar: 3 abonelikte tanıtım görseli yok (D46b); el anahtar kelimeleri uygulama adını tekrarlıyor; "ReplAI Product Page" özel ürün sayfasının "smart", "scripts", "bot" anahtar kelimeleri en-US sürüm anahtar kelimelerinde yok.
